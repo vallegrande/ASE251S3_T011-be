@@ -1,0 +1,20 @@
+# docker compose -f docker-compose-db.yml up -d
+# docker compose -f docker-compose-db.yml down
+
+services:
+  sqlserver:
+    image: jemith28/sql-server:2022
+    container_name: sql-server
+    environment:
+      SA_PASSWORD: "Sql2026!"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    networks:
+      - my-network
+
+networks:
+  my-network:
+    name: my-network
+    driver: bridge

@@ -1,7 +1,7 @@
-create database AgroConecta;
+create database ARONA;
 use AgroConecta;
 
-CREATE DATABASE AgroConecta;
+CREATE DATABASE ARONA;
 GO
 
 USE AgroConecta;

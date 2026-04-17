@@ -1,21 +1,14 @@
+server:
+  port: ${PORT:8080}
+
 spring:
   datasource:
-    url: jdbc:sqlserver://localhost:1433;databaseName=AgroConecta;encrypt=true;trustServerCertificate=true
-    username: sa
-    password: Sql2026!
+    url: ${DATABASE_URL:jdbc:sqlserver://localhost:1433;databaseName=ARONA;encrypt=false;trustServerCertificate=true}
+    username: ${DATABASE_USERNAME:sa}
+    password: ${DATABASE_PASSWORD:Sql2026!}
+    driver-class-name: ${DATABASE_DRIVER:com.microsoft.sqlserver.jdbc.SQLServerDriver}
   jpa:
+    database-platform: org.hibernate.dialect.SQLServerDialect
     hibernate:
       ddl-auto: update
     show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
-  sql:
-    init:
-      mode: always
-
-server:
-  port: 8080
-
-# Para que funcione el BIT de SQL Server correctamente
-spring.jpa.properties.hibernate.dialect: org.hibernate.dialect.SQLServerDialect

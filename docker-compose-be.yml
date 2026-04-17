@@ -1,0 +1,24 @@
+# docker compose -f docker-compose-be.yml up -d
+# docker compose -f docker-compose-be.yml down
+
+services:
+  springboot-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: backend-api
+    ports:
+      - "8080:8080"
+    restart: always
+    environment:
+      PORT: "8080"
+      DATABASE_URL: "jdbc:sqlserver://sqlserver:1433;databaseName=ARONA;encrypt=false;trustServerCertificate=true"
+      DATABASE_USERNAME: "sa"
+      DATABASE_PASSWORD: "Sql2026!"
+      DATABASE_DRIVER: "com.microsoft.sqlserver.jdbc.SQLServerDriver"
+    networks:
+      - my-network
+
+networks:
+  my-network:
+    external: true
