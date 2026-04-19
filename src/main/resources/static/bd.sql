@@ -16,7 +16,11 @@ CREATE TABLE Client (
     doc_number VARCHAR(15) UNIQUE,
     email VARCHAR(100) UNIQUE,
     phone VARCHAR(15),
-    status BIT DEFAULT 1
+    status BIT DEFAULT 1,
+    created_at DATETIME NOT NULL DEFAULT GETDATE(),
+    updated_at DATETIME NOT NULL DEFAULT GETDATE(),
+    deleted_at DATETIME NULL,
+    restored_at DATETIME NULL
 );
 
 -- Tabla Proveedor

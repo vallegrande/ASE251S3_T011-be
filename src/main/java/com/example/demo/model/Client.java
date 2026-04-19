@@ -2,6 +2,9 @@ package com.example.demo.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import java.time.LocalDateTime;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
 @Table(name = "Client")
@@ -36,7 +39,19 @@ public class Client {
     @Column(columnDefinition = "BIT DEFAULT 1")
     private Boolean status = true;
 
-    // @ManyToOne
-    // @JoinColumn(name = "id_ubigeo")
-    // private Ubigeo ubigeo;           // Puedes crear la entidad Ubigeo después o comentarla por ahora
+    // =============== AUDITORÍA DE DATOS ===============
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
+
+    @Column(name = "restored_at")
+    private LocalDateTime restoredAt;
+            
 }
