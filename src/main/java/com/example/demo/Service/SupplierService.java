@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -29,13 +30,15 @@ public class SupplierService {
 
     @Transactional
     public Supplier crear(Supplier supplier) {
+        supplier.setStatus(true);
+        supplier.setCreatedAt(LocalDateTime.now());
         return repository.save(supplier);
     }
 
     @Transactional
     public Supplier actualizar(Long id, Supplier supplierActualizado) {
         Supplier supplier = buscarPorId(id);
-        
+
         supplier.setSupplierCode(supplierActualizado.getSupplierCode());
         supplier.setFarmName(supplierActualizado.getFarmName());
         supplier.setDocType(supplierActualizado.getDocType());
@@ -44,6 +47,8 @@ public class SupplierService {
         supplier.setEmail(supplierActualizado.getEmail());
         supplier.setResponsableName(supplierActualizado.getResponsableName());
 
+        supplier.setUpdatedAt(LocalDateTime.now());
+
         return repository.save(supplier);
     }
 
@@ -51,14 +56,15 @@ public class SupplierService {
     public void eliminarLogico(Long id) {
         Supplier supplier = buscarPorId(id);
         supplier.setStatus(false);
+        supplier.setDeletedAt(LocalDateTime.now());
         repository.save(supplier);
     }
 
     @Transactional
     public void restaurar(Long id) {
-        Supplier supplier = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Proveedor no encontrado"));
+        Supplier supplier = buscarPorId(id);
         supplier.setStatus(true);
+        supplier.setRestoredAt(LocalDateTime.now());
         repository.save(supplier);
     }
 }
