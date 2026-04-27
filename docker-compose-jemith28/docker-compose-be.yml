@@ -1,12 +1,13 @@
+#cd docker-compose-jemith28
 # docker compose -f docker-compose-be.yml up -d
 # docker compose -f docker-compose-be.yml down
 
 services:
   springboot-app:
     build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: backend-api
+      context: ..
+      dockerfile: dockerfile-jemith28/Dockerfile
+    container_name: backend-api-jemith28
     ports:
       - "8080:8080"
     restart: always
