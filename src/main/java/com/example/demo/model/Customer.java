@@ -7,39 +7,37 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
-@Table(name = "Client")
+@Table(name = "Customer")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Client {
+public class Customer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long idClient;
+    private Long id;
 
-    @Column(nullable = false, length = 80)
-    private String name;
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinColumn(name = "person_id", nullable = false)
+    private Person person;
 
-    @Column(nullable = false, length = 80)
-    private String lastname;
+    @Column(length = 20, unique = true)
+    private String customerCode;
 
-    @Column(length = 20)
-    private String docType;          // DNI, RUC, etc.
+    @Column(nullable = false)
+    private Integer totalVisits = 0;
 
-    @Column(length = 15, unique = true)
-    private String docNumber;
+    @Column
+    private LocalDateTime lastPurchaseDate;
 
-    @Column(length = 100, unique = true)
-    private String email;
+    @Column(nullable = false)
+    private LocalDateTime customerSince;
 
-    @Column(length = 15)
-    private String phone;
+    @Column(length = 500)
+    private String notes;
 
-    @Column(columnDefinition = "BIT DEFAULT 1")
-    private Boolean status = true;
-
-    // =============== AUDITORÍA DE DATOS ===============
+    // Auditoría
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -53,5 +51,4 @@ public class Client {
 
     @Column(name = "restored_at")
     private LocalDateTime restoredAt;
-            
 }

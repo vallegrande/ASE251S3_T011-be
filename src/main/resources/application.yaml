@@ -3,7 +3,7 @@ server:
 
 spring:
   datasource:
-    url: ${DATABASE_URL:jdbc:sqlserver://localhost:1433;databaseName=ARONA;encrypt=false;trustServerCertificate=true}
+    url: ${DATABASE_URL:jdbc:sqlserver://localhost:1433;databaseName=Agrimarket;encrypt=false;trustServerCertificate=true}
     username: ${DATABASE_USERNAME:sa}
     password: ${DATABASE_PASSWORD:Sql2026!}
     driver-class-name: ${DATABASE_DRIVER:com.microsoft.sqlserver.jdbc.SQLServerDriver}
