@@ -1,7 +1,11 @@
-#cd docker-compose-jemith28
-# docker compose -f docker-compose-be.yml up -d
-# docker compose -f docker-compose-be.yml down
-
+# cd docker-compose-jemith28
+#  docker compose -f docker-compose-be.yml up -d
+#  docker compose -f docker-compose-be.yml down
+#-------------------------------------------------------
+#-recompila la imagen del backend usando el código actualizado
+# Y levanta el contenedor backend-api-jemith28 con esa nueva imagen
+#  docker compose -f docker-compose-be.yml up -d --build
+#---------------------------------------------------------------
 services:
   springboot-app:
     build:

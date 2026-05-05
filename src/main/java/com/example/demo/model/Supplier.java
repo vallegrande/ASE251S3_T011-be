@@ -9,6 +9,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 @Entity
 @Table(name = "Supplier")
 @Getter
+
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
