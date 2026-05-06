@@ -20,7 +20,7 @@ public class SupplierService {
     }
 
     public List<Supplier> listarActivos() {
-        return repository.findByStatus(true);
+        return repository.findByIsActive(true);
     }
 
     public Supplier buscarPorId(Long id) {
@@ -30,8 +30,9 @@ public class SupplierService {
 
     @Transactional
     public Supplier crear(Supplier supplier) {
-        supplier.setStatus(true);
-        supplier.setCreatedAt(LocalDateTime.now());
+        supplier.setIsActive(true);
+        supplier.setDeletedAt(null);
+        supplier.setRestoredAt(null);
         return repository.save(supplier);
     }
 
@@ -40,13 +41,17 @@ public class SupplierService {
         Supplier supplier = buscarPorId(id);
 
         supplier.setSupplierCode(supplierActualizado.getSupplierCode());
-        supplier.setFarmName(supplierActualizado.getFarmName());
+        supplier.setBusinessName(supplierActualizado.getBusinessName());
         supplier.setDocType(supplierActualizado.getDocType());
         supplier.setDocNumber(supplierActualizado.getDocNumber());
         supplier.setPhone(supplierActualizado.getPhone());
         supplier.setEmail(supplierActualizado.getEmail());
-        supplier.setResponsableName(supplierActualizado.getResponsableName());
-
+        supplier.setAddress(supplierActualizado.getAddress());
+        supplier.setUbigeoId(supplierActualizado.getUbigeoId());
+        supplier.setContactPerson(supplierActualizado.getContactPerson());
+        if (supplierActualizado.getIsActive() != null) {
+            supplier.setIsActive(supplierActualizado.getIsActive());
+        }
         supplier.setUpdatedAt(LocalDateTime.now());
 
         return repository.save(supplier);
@@ -55,7 +60,7 @@ public class SupplierService {
     @Transactional
     public void eliminarLogico(Long id) {
         Supplier supplier = buscarPorId(id);
-        supplier.setStatus(false);
+        supplier.setIsActive(false);
         supplier.setDeletedAt(LocalDateTime.now());
         repository.save(supplier);
     }
@@ -63,7 +68,8 @@ public class SupplierService {
     @Transactional
     public void restaurar(Long id) {
         Supplier supplier = buscarPorId(id);
-        supplier.setStatus(true);
+        supplier.setIsActive(true);
+        supplier.setDeletedAt(null);
         supplier.setRestoredAt(LocalDateTime.now());
         repository.save(supplier);
     }

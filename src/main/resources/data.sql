@@ -8,68 +8,102 @@ GO
 USE Agrimarket;
 GO
 
-
-
 -- =====================================================
--- TABLAS MAESTRAS (con auditoría)
+-- TABLAS MAESTRAS
 -- =====================================================
 
--- 1. PERSON
-CREATE TABLE person (
-    person_id INT IDENTITY(1,1) PRIMARY KEY,
-    document_type VARCHAR(20) NOT NULL,
-    document_number VARCHAR(20) NOT NULL UNIQUE,
+-- 1. UBIGEO (departamento, provincia, distrito)
+CREATE TABLE ubigeo (
+    ubigeo_id INT IDENTITY(1,1) PRIMARY KEY,
+    department VARCHAR(50) NOT NULL,
+    province VARCHAR(50) NOT NULL,
+    district VARCHAR(50) NOT NULL,
+    full_name AS (department + ' - ' + province + ' - ' + district) PERSISTED,
+    created_at DATETIME2 NOT NULL DEFAULT GETDATE()
+);
+GO
+
+-- 2. ROLE (roles del sistema - precargados)
+CREATE TABLE role (
+    role_id INT IDENTITY(1,1) PRIMARY KEY,
+    role_name VARCHAR(50) NOT NULL UNIQUE,
+    description VARCHAR(250) NULL,
+    created_at DATETIME2 NOT NULL DEFAULT GETDATE()
+);
+GO
+
+-- 3. STORE (tienda con geolocalización)
+CREATE TABLE store (
+    store_id INT IDENTITY(1,1) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    address VARCHAR(200) NOT NULL,
+    ubigeo_id INT NULL,
+    phone VARCHAR(20) NOT NULL,
+    schedule VARCHAR(100) NOT NULL,
+    latitude FLOAT NULL,
+    longitude FLOAT NULL,
+    location GEOGRAPHY NULL,
+    created_at DATETIME2 NOT NULL DEFAULT GETDATE(),
+    updated_at DATETIME2 NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_store_ubigeo FOREIGN KEY (ubigeo_id) REFERENCES ubigeo(ubigeo_id)
+);
+GO
+
+-- 4. USER (empleados: admin, vendedor, delivery, asesor)
+CREATE TABLE [user] (
+    user_id INT IDENTITY(1,1) PRIMARY KEY,
+    user_code VARCHAR(20) NOT NULL UNIQUE,
     first_name VARCHAR(25) NOT NULL,
     last_name VARCHAR(25) NOT NULL,
+    doc_type VARCHAR(20) NOT NULL,
+    doc_number VARCHAR(20) NOT NULL UNIQUE,
     email VARCHAR(100) NOT NULL UNIQUE,
     phone VARCHAR(20) NOT NULL,
     address VARCHAR(200) NOT NULL,
-    registration_date DATE NOT NULL DEFAULT CAST(GETDATE() AS DATE),
+    ubigeo_id INT NULL,
+    password VARCHAR(255) NOT NULL,
+    role_id INT NOT NULL,
+    store_id INT NULL,
     is_active BIT NOT NULL DEFAULT 1,
     -- Auditoría
     created_at DATETIME2 NOT NULL DEFAULT GETDATE(),
     updated_at DATETIME2 NOT NULL DEFAULT GETDATE(),
     deleted_at DATETIME2 NULL,
-    restored_at DATETIME2 NULL
+    restored_at DATETIME2 NULL,
+    CONSTRAINT FK_user_role FOREIGN KEY (role_id) REFERENCES role(role_id),
+    CONSTRAINT FK_user_store FOREIGN KEY (store_id) REFERENCES store(store_id),
+    CONSTRAINT FK_user_ubigeo FOREIGN KEY (ubigeo_id) REFERENCES ubigeo(ubigeo_id)
 );
 GO
 
--- 2. CUSTOMER (cliente)
+-- 5. CUSTOMER (cliente) - sin duplicados por DNI o email
 CREATE TABLE customer (
     customer_id INT IDENTITY(1,1) PRIMARY KEY,
     customer_code VARCHAR(20) NOT NULL UNIQUE,
+    doc_type VARCHAR(20) NOT NULL,
+    doc_number VARCHAR(20) NOT NULL UNIQUE,
+    first_name VARCHAR(25) NOT NULL,
+    last_name VARCHAR(25) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    phone VARCHAR(20) NOT NULL,
+    address VARCHAR(200) NOT NULL,
+    ubigeo_id INT NULL,
+    password VARCHAR(255) NULL,
     total_visits INT NOT NULL DEFAULT 0,
     last_purchase_date DATE NULL,
     customer_since DATE NOT NULL DEFAULT CAST(GETDATE() AS DATE),
     notes VARCHAR(500) NULL,
-    person_id INT NOT NULL UNIQUE,
+    is_active BIT NOT NULL DEFAULT 1,
+    -- Auditoría
     created_at DATETIME2 NOT NULL DEFAULT GETDATE(),
     updated_at DATETIME2 NOT NULL DEFAULT GETDATE(),
     deleted_at DATETIME2 NULL,
     restored_at DATETIME2 NULL,
-    CONSTRAINT FK_customer_person FOREIGN KEY (person_id) REFERENCES person(person_id)
+    CONSTRAINT FK_customer_ubigeo FOREIGN KEY (ubigeo_id) REFERENCES ubigeo(ubigeo_id)
 );
 GO
 
--- 3. SUPPLIER (proveedor) - versión mejorada
-CREATE TABLE supplier (
-    supplier_id INT IDENTITY(1,1) PRIMARY KEY,
-    supplier_code VARCHAR(20) NOT NULL UNIQUE,
-    business_name VARCHAR(100) NOT NULL,
-    doc_type VARCHAR(20) NOT NULL,  -- RUC
-    doc_number VARCHAR(20) NOT NULL UNIQUE,
-    phone VARCHAR(20) NOT NULL,
-    email VARCHAR(100) NOT NULL UNIQUE,
-    contact_person VARCHAR(100) NULL,
-    is_active BIT NOT NULL DEFAULT 1,
-    created_at DATETIME2 NOT NULL DEFAULT GETDATE(),
-    updated_at DATETIME2 NOT NULL DEFAULT GETDATE(),
-    deleted_at DATETIME2 NULL,
-    restored_at DATETIME2 NULL
-);
-GO
-
--- 4. BRAND (marca)
+-- 6. BRAND (marca)
 CREATE TABLE brand (
     brand_id INT IDENTITY(1,1) PRIMARY KEY,
     brand_name VARCHAR(100) NOT NULL UNIQUE,
@@ -78,7 +112,7 @@ CREATE TABLE brand (
 );
 GO
 
--- 5. CATEGORY (autorelación)
+-- 7. CATEGORY (autorelación)
 CREATE TABLE category (
     category_id INT IDENTITY(1,1) PRIMARY KEY,
     category_name VARCHAR(100) NOT NULL,
@@ -96,7 +130,31 @@ CREATE TABLE category (
 );
 GO
 
--- 6. PRODUCT
+-- 8. SUPPLIER (proveedor)
+CREATE TABLE supplier (
+    supplier_id INT IDENTITY(1,1) PRIMARY KEY,INSERT INTO store (name, address, ubigeo_id, phone, schedule, latitude, longitude, location) VALUES
+('Agrimarket Centro', 'Av. San Vicente N° 123', 4, '01-2345678', 'Lun-Sáb 8am-6pm', -13.0750, -76.3830, geography::Point(-13.0750, -76.3830, 4326)),
+('Agrimarket Sur', 'Carretera Panamericana Sur Km 145', 4, '01-8765432', 'Lun-Dom 8am-8pm', -13.0900, -76.3900, geography::Point(-13.0900, -76.3900, 4326)),
+('Agrimarket Norte', 'Jr. Los Agricultores 456', 5, '01-4567890', 'Lun-Sáb 9am-5pm', -13.0600, -76.3780, geography::Point(-13.0600, -76.3780, 4326));
+    supplier_code VARCHAR(20) NOT NULL UNIQUE,
+    business_name VARCHAR(100) NOT NULL,
+    doc_type VARCHAR(20) NOT NULL,
+    doc_number VARCHAR(20) NOT NULL UNIQUE,
+    phone VARCHAR(20) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    address VARCHAR(200) NOT NULL,
+    ubigeo_id INT NULL,
+    contact_person VARCHAR(100) NULL,
+    is_active BIT NOT NULL DEFAULT 1,
+    created_at DATETIME2 NOT NULL DEFAULT GETDATE(),
+    updated_at DATETIME2 NOT NULL DEFAULT GETDATE(),
+    deleted_at DATETIME2 NULL,
+    restored_at DATETIME2 NULL,
+    CONSTRAINT FK_supplier_ubigeo FOREIGN KEY (ubigeo_id) REFERENCES ubigeo(ubigeo_id)
+);
+GO
+
+-- 9. PRODUCT
 CREATE TABLE product (
     product_id INT IDENTITY(1,1) PRIMARY KEY,
     name VARCHAR(200) NOT NULL,
@@ -109,56 +167,35 @@ CREATE TABLE product (
     sku VARCHAR(50) NOT NULL UNIQUE,
     category_id INT NOT NULL,
     brand_id INT NOT NULL,
+    metadata NVARCHAR(MAX) NULL,
     created_at DATETIME2 NOT NULL DEFAULT GETDATE(),
     updated_at DATETIME2 NOT NULL DEFAULT GETDATE(),
     deleted_at DATETIME2 NULL,
     restored_at DATETIME2 NULL,
     CONSTRAINT FK_product_category FOREIGN KEY (category_id) REFERENCES category(category_id),
-    CONSTRAINT FK_product_brand FOREIGN KEY (brand_id) REFERENCES brand(brand_id)
-);
-GO
-
--- 7. STORE (tienda)
-CREATE TABLE store (
-    store_id INT IDENTITY(1,1) PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    address VARCHAR(200) NOT NULL,
-    phone VARCHAR(20) NOT NULL,
-    schedule VARCHAR(100) NOT NULL,
-    latitude DECIMAL(10,8) NULL,
-    longitude DECIMAL(11,8) NULL,
-    created_at DATETIME2 NOT NULL DEFAULT GETDATE(),
-    updated_at DATETIME2 NOT NULL DEFAULT GETDATE()
-);
-GO
-
--- 8. ROLE (rol)
-CREATE TABLE role (
-    role_id INT IDENTITY(1,1) PRIMARY KEY,
-    role_name VARCHAR(50) NOT NULL UNIQUE,
-    description VARCHAR(250) NULL,
-    created_at DATETIME2 NOT NULL DEFAULT GETDATE()
-);
-GO
-
--- 9. PERSON_ROLE (relación persona - rol, con tienda opcional para empleados)
-CREATE TABLE person_role (
-    person_role_id INT IDENTITY(1,1) PRIMARY KEY,
-    assignment_date DATE NOT NULL DEFAULT CAST(GETDATE() AS DATE),
-    person_id INT NOT NULL,
-    role_id INT NOT NULL,
-    store_id INT NULL,
-    CONSTRAINT FK_personrole_person FOREIGN KEY (person_id) REFERENCES person(person_id),
-    CONSTRAINT FK_personrole_role FOREIGN KEY (role_id) REFERENCES role(role_id),
-    CONSTRAINT FK_personrole_store FOREIGN KEY (store_id) REFERENCES store(store_id)
+    CONSTRAINT FK_product_brand FOREIGN KEY (brand_id) REFERENCES brand(brand_id),
+    CONSTRAINT CHK_product_metadata_isjson CHECK (metadata IS NULL OR ISJSON(metadata)=1)
 );
 GO
 
 -- =====================================================
--- TABLAS TRANSACCIONALES (sin auditoría completa, solo fechas de creación/actualización simples)
+-- TABLAS TRANSACCIONALES
 -- =====================================================
 
--- 10. ORDER (pedido)
+-- 10. INVENTORY (stock por tienda)
+CREATE TABLE inventory (
+    inventory_id INT IDENTITY(1,1) PRIMARY KEY,
+    current_stock INT NOT NULL DEFAULT 0,
+    minimum_stock INT NOT NULL DEFAULT 0,
+    last_update DATETIME2 NOT NULL DEFAULT GETDATE(),
+    store_id INT NOT NULL,
+    product_id INT NOT NULL,
+    CONSTRAINT FK_inventory_store FOREIGN KEY (store_id) REFERENCES store(store_id),
+    CONSTRAINT FK_inventory_product FOREIGN KEY (product_id) REFERENCES product(product_id)
+);
+GO
+
+-- 11. ORDER (pedido)
 CREATE TABLE [order] (
     order_id INT IDENTITY(1,1) PRIMARY KEY,
     order_date DATETIME2 NOT NULL DEFAULT GETDATE(),
@@ -174,23 +211,26 @@ CREATE TABLE [order] (
     updated_at DATETIME2 NOT NULL DEFAULT GETDATE(),
     CONSTRAINT FK_order_store FOREIGN KEY (store_id) REFERENCES store(store_id),
     CONSTRAINT FK_order_customer FOREIGN KEY (customer_id) REFERENCES customer(customer_id),
-    CONSTRAINT FK_order_delivery_person FOREIGN KEY (delivery_person_id) REFERENCES person(person_id)
+    CONSTRAINT FK_order_delivery_person FOREIGN KEY (delivery_person_id) REFERENCES [user](user_id),
+    CONSTRAINT CHK_order_status CHECK (status IN ('pendiente', 'pagado', 'enviado', 'entregado', 'cancelado')),
+    CONSTRAINT CHK_order_delivery_type CHECK (delivery_type IN ('delivery', 'recogida'))
 );
 GO
 
--- 11. ORDER_DETAIL
+-- 12. ORDER_DETAIL
 CREATE TABLE order_detail (
     order_detail_id INT IDENTITY(1,1) PRIMARY KEY,
-    quantity INT NOT NULL CHECK (quantity > 0),
+    quantity INT NOT NULL,
     unit_price DECIMAL(19,2) NOT NULL,
     product_id INT NOT NULL,
     order_id INT NOT NULL,
     CONSTRAINT FK_od_product FOREIGN KEY (product_id) REFERENCES product(product_id),
-    CONSTRAINT FK_od_order FOREIGN KEY (order_id) REFERENCES [order](order_id)
+    CONSTRAINT FK_od_order FOREIGN KEY (order_id) REFERENCES [order](order_id),
+    CONSTRAINT CHK_quantity_positive CHECK (quantity > 0)
 );
 GO
 
--- 12. PAYMENT
+-- 13. PAYMENT
 CREATE TABLE payment (
     payment_id INT IDENTITY(1,1) PRIMARY KEY,
     amount DECIMAL(19,2) NOT NULL,
@@ -199,11 +239,13 @@ CREATE TABLE payment (
     installment_quantity INT NOT NULL DEFAULT 1,
     payment_status VARCHAR(20) NOT NULL DEFAULT 'pagado',
     order_id INT NOT NULL UNIQUE,
-    CONSTRAINT FK_payment_order FOREIGN KEY (order_id) REFERENCES [order](order_id)
+    CONSTRAINT FK_payment_order FOREIGN KEY (order_id) REFERENCES [order](order_id),
+    CONSTRAINT CHK_payment_status CHECK (payment_status IN ('pagado', 'parcial', 'pendiente')),
+    CONSTRAINT CHK_installment_quantity CHECK (installment_quantity >= 1)
 );
 GO
 
--- 13. INSTALLMENT (cuota)
+-- 14. INSTALLMENT
 CREATE TABLE installment (
     installment_id INT IDENTITY(1,1) PRIMARY KEY,
     installment_number INT NOT NULL,
@@ -212,24 +254,12 @@ CREATE TABLE installment (
     payment_date DATE NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'pendiente',
     payment_id INT NOT NULL,
-    CONSTRAINT FK_installment_payment FOREIGN KEY (payment_id) REFERENCES payment(payment_id)
+    CONSTRAINT FK_installment_payment FOREIGN KEY (payment_id) REFERENCES payment(payment_id),
+    CONSTRAINT CHK_installment_status CHECK (status IN ('pendiente', 'pagada', 'vencida'))
 );
 GO
 
--- 14. INVENTORY (stock por tienda)
-CREATE TABLE inventory (
-    inventory_id INT IDENTITY(1,1) PRIMARY KEY,
-    current_stock INT NOT NULL DEFAULT 0,
-    minimum_stock INT NOT NULL DEFAULT 0,
-    last_update DATETIME2 NOT NULL DEFAULT GETDATE(),
-    store_id INT NOT NULL,
-    product_id INT NOT NULL,
-    CONSTRAINT FK_inventory_store FOREIGN KEY (store_id) REFERENCES store(store_id),
-    CONSTRAINT FK_inventory_product FOREIGN KEY (product_id) REFERENCES product(product_id)
-);
-GO
-
--- 15. PURCHASE_ORDER (orden de compra a proveedor)
+-- 15. PURCHASE_ORDER
 CREATE TABLE purchase_order (
     purchase_order_id INT IDENTITY(1,1) PRIMARY KEY,
     issue_date DATE NOT NULL DEFAULT CAST(GETDATE() AS DATE),
@@ -265,82 +295,62 @@ CREATE TABLE advisory (
     customer_id INT NOT NULL,
     technician_id INT NOT NULL,
     CONSTRAINT FK_advisory_customer FOREIGN KEY (customer_id) REFERENCES customer(customer_id),
-    CONSTRAINT FK_advisory_technician FOREIGN KEY (technician_id) REFERENCES person(person_id)
+    CONSTRAINT FK_advisory_technician FOREIGN KEY (technician_id) REFERENCES [user](user_id),
+    CONSTRAINT CHK_advisory_type CHECK (type IN ('presencial', 'virtual', 'telefonica'))
 );
 GO
 
 -- =====================================================
--- DATOS INICIALES DE PRUEBA (para poder probar los CRUD)
+-- DATOS INICIALES (PRECARGADOS)
 -- =====================================================
 
--- Roles
-INSERT INTO role (role_name, description) VALUES
-('admin', 'Administrador del sistema con todos los permisos'),
-('cliente', 'Cliente final (agricultor)'),
-('vendedor', 'Empleado de tienda que atiende pedidos'),
-('tecnico', 'Ingeniero o técnico que brinda asesorías'),
-('repartidor', 'Personal de delivery');
+-- UBIGEO (departamentos, provincias, distritos)
+INSERT INTO ubigeo (department, province, district) VALUES
+('Lima', 'Lima', 'Lima'),
+('Lima', 'Lima', 'San Isidro'),
+('Lima', 'Lima', 'Miraflores'),
+('Lima', 'Cañete', 'San Vicente de Cañete'),
+('Lima', 'Cañete', 'Imperial'),
+('Lima', 'Cañete', 'Nuevo Imperial'),
+('Lima', 'Cañete', 'Quilmaná'),
+('Lima', 'Cañete', 'San Luis'),
+('Lima', 'Cañete', 'Lunahuaná');
 GO
 
--- Marcas
+-- ROLES
+INSERT INTO role (role_name, description) VALUES
+('ADMIN', 'Administrador del sistema - control total'),
+('VENDEDOR', 'Empleado de tienda que atiende pedidos'),
+('DELIVERY', 'Personal de reparto a domicilio'),
+('ASESOR', 'Ingeniero o técnico que brinda asesorías agrícolas');
+GO
+
+-- TIENDAS (3 sucursales en San Vicente de Cañete)
+INSERT INTO store (name, address, ubigeo_id, phone, schedule, latitude, longitude, location) VALUES
+('Agrimarket Centro', 'Av. San Vicente N° 123', 4, '01-2345678', 'Lun-Sáb 8am-6pm', -13.0750, -76.3830, geography::Point(-13.0750, -76.3830, 4326)),
+('Agrimarket Sur', 'Carretera Panamericana Sur Km 145', 4, '01-8765432', 'Lun-Dom 8am-8pm', -13.0900, -76.3900, geography::Point(-13.0900, -76.3900, 4326)),
+('Agrimarket Norte', 'Jr. Los Agricultores 456', 5, '01-4567890', 'Lun-Sáb 9am-5pm', -13.0600, -76.3780, geography::Point(-13.0600, -76.3780, 4326));
+GO
+
+-- USUARIOS (empleados: admin, vendedor, delivery, asesor)
+INSERT INTO [user] (user_code, first_name, last_name, doc_type, doc_number, email, phone, address, ubigeo_id, password, role_id, store_id, is_active) VALUES
+('USR-001', 'Admin', 'Principal', 'DNI', '12345678', 'admin@agrimarket.com', '999111222', 'Oficina Central', 1, 'admin123', (SELECT role_id FROM role WHERE role_name = 'ADMIN'), 1, 1),
+
+
+-- MARCAS (proveedores de productos)
 INSERT INTO brand (brand_name) VALUES
 ('Bayer'), ('Syngenta'), ('Farmgro'), ('TQC'), ('Serfi'), ('Adama'), ('Silvestre'), ('PSW'), ('GDM Vidas'), ('Molinos'), ('Certifex'), ('Hortisgreen');
 GO
 
--- Tiendas (3 sucursales en San Vicente de Cañete)
-INSERT INTO store (name, address, phone, schedule, latitude, longitude) VALUES
-('Agrimarket Centro', 'Av. San Vicente N° 123, Cañete', '01-2345678', 'Lun-Sáb 8am-6pm', -13.075, -76.383),
-('Agrimarket Sur', 'Carretera Panamericana Sur Km 145, Cañete', '01-8765432', 'Lun-Dom 8am-8pm', -13.090, -76.390),
-('Agrimarket Norte', 'Jr. Los Agricultores 456, Cañete', '01-4567890', 'Lun-Sáb 9am-5pm', -13.060, -76.378);
-GO
-
--- Categorías (ejemplo)
+-- CATEGORÍAS
 INSERT INTO category (category_name, parent_category_id, description, level, code, order_display, is_active) VALUES
 ('Protección de Cultivos', NULL, 'Productos para control de plagas y enfermedades', 0, 'PROT', 1, 1),
-('Nutrición Vegetal', NULL, 'Fertilizantes y bioestimulantes', 0, 'NUTR', 2, 1),
-('Fungicidas', 1, 'Control de hongos', 1, 'FUNG', 1, 1),
-('Insecticidas', 1, 'Control de insectos', 1, 'INSE', 2, 1),
-('Fertilizantes', 2, 'Abonos y fertilizantes', 1, 'FERT', 1, 1);
+('Nutrición Vegetal', NULL, 'Fertilizantes y bioestimulantes para cultivos', 0, 'NUTR', 2, 1),
+('Fungicidas', 1, 'Control de hongos en cultivos', 1, 'FUNG', 1, 1),
+('Insecticidas', 1, 'Control de insectos y plagas', 1, 'INSE', 2, 1),
+('Fertilizantes', 2, 'Abonos y fertilizantes para el suelo', 1, 'FERT', 1, 1),
+('Bioestimulantes', 2, 'Estimulantes del crecimiento vegetal', 1, 'BIO', 2, 1);
 GO
 
--- Proveedor de ejemplo (Supplier)
-INSERT INTO supplier (supplier_code, business_name, doc_type, doc_number, phone, email, contact_person, is_active) VALUES
-('SUP-001', 'Agroquímicos del Sur S.A.C.', 'RUC', '20601234567', '014567890', 'ventas@agrodelsur.com', 'Juan Perez', 1),
-('SUP-002', 'Bayer Perú S.A.', 'RUC', '20500123456', '015556667', 'peru@bayer.com', 'Maria Lopez', 1);
-GO
 
--- Persona de prueba (admin)
-INSERT INTO person (document_type, document_number, first_name, last_name, email, phone, address, registration_date, is_active) VALUES
-('DNI', '12345678', 'Admin', 'Principal', 'admin@agrimarket.com', '999111222', 'Oficina Central', GETDATE(), 1);
-GO
 
--- Asignar rol admin a esa persona
-INSERT INTO person_role (person_id, role_id, store_id) VALUES
-(1, (SELECT role_id FROM role WHERE role_name = 'admin'), NULL);
-GO
-
--- Cliente de prueba (persona + customer)
-INSERT INTO person (document_type, document_number, first_name, last_name, email, phone, address, registration_date, is_active) VALUES
-('DNI', '87654321', 'Maria', 'Rojas', 'maria.rojas@agricultor.com', '987654321', 'Fundo San Isidro, Cañete', GETDATE(), 1);
-INSERT INTO customer (customer_code, person_id, total_visits, customer_since, notes) VALUES
-('CLT-001', 2, 0, GETDATE(), 'Cliente nuevo, cultiva uvas');
-GO
-
--- Producto de ejemplo
-INSERT INTO product (name, active_ingredient, presentation, base_price, sku, category_id, brand_id, is_active) VALUES
-('Abafin 1.8 EC', 'Abamectina 1.8%', '1 Litro', 65.00, 'ABF-001', 4, 1, 1),
-('Amistar Xtra', 'Azoxistrobina + Ciproconazol', '1 Litro', 250.00, 'AMX-001', 3, 2, 1);
-GO
-
--- Inventario inicial (stock en cada tienda para los productos)
-INSERT INTO inventory (current_stock, minimum_stock, store_id, product_id) VALUES
-(100, 10, 1, 1),
-(50, 5, 2, 1),
-(200, 20, 3, 1),
-(80, 8, 1, 2),
-(30, 5, 2, 2),
-(120, 15, 3, 2);
-GO
-
-PRINT 'Base de datos Agrimarket creada y poblada con datos de prueba.';
-GO

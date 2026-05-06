@@ -11,10 +11,10 @@ import java.util.Optional;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
-    @Query("SELECT p FROM Product p WHERE p.deletedAt IS NULL")
+    @Query("SELECT p FROM Product p WHERE p.deletedAt IS NULL AND p.isActive = true")
     List<Product> findAllActive();
 
-    Optional<Product> findByProductCode(String productCode);
+    Optional<Product> findBySku(String sku);
 
     List<Product> findByCategoryId(Long categoryId);
 

@@ -7,7 +7,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
-@Table(name = "Store")
+@Table(name = "store")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -16,22 +16,29 @@ public class Store {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "store_id")
     private Long id;
 
-    @Column(nullable = false, length = 100)
+    @Column(name = "name", nullable = false, length = 100)
     private String name;
 
-    @Column(length = 200)
+    @Column(name = "address", nullable = false, length = 200)
     private String address;
 
-    @Column(length = 15)
+    @Column(name = "ubigeo_id")
+    private Integer ubigeoId;
+
+    @Column(name = "phone", nullable = false, length = 20)
     private String phone;
 
-    @Column(length = 100)
-    private String email;
+    @Column(name = "schedule", nullable = false, length = 100)
+    private String schedule;
 
-    @Column(nullable = false)
-    private Boolean isActive = true;
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
 
     // Auditoría
     @CreationTimestamp
@@ -41,10 +48,4 @@ public class Store {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
-
-    @Column(name = "deleted_at")
-    private LocalDateTime deletedAt;
-
-    @Column(name = "restored_at")
-    private LocalDateTime restoredAt;
 }

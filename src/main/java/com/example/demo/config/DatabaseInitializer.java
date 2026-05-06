@@ -12,6 +12,9 @@ import java.sql.SQLException;
 
 public class DatabaseInitializer implements ApplicationContextInitializer<ConfigurableApplicationContext> {
 
+    private static final int MAX_CONNECTION_ATTEMPTS = 10;
+    private static final long CONNECTION_RETRY_DELAY_MS = 5000;
+
     @Override
     public void initialize(ConfigurableApplicationContext applicationContext) {
         Environment env = applicationContext.getEnvironment();
@@ -72,7 +75,7 @@ public class DatabaseInitializer implements ApplicationContextInitializer<Config
     }
 
     private void createDatabaseIfMissing(String masterUrl, String username, String password, String databaseName) {
-        try (Connection connection = DriverManager.getConnection(masterUrl, username, password)) {
+        try (Connection connection = connectWithRetry(masterUrl, username, password)) {
             boolean exists = false;
             try (PreparedStatement stmt = connection.prepareStatement(
                     "SELECT name FROM sys.databases WHERE name = ?")) {
@@ -91,6 +94,27 @@ public class DatabaseInitializer implements ApplicationContextInitializer<Config
         } catch (SQLException e) {
             throw new IllegalStateException("Unable to create or verify database: " + databaseName, e);
         }
+    }
+
+    private Connection connectWithRetry(String url, String username, String password) throws SQLException {
+        SQLException lastException = null;
+        for (int attempt = 1; attempt <= MAX_CONNECTION_ATTEMPTS; attempt++) {
+            try {
+                return DriverManager.getConnection(url, username, password);
+            } catch (SQLException e) {
+                lastException = e;
+                if (attempt == MAX_CONNECTION_ATTEMPTS) {
+                    break;
+                }
+                try {
+                    Thread.sleep(CONNECTION_RETRY_DELAY_MS);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw new SQLException("Interrupted while waiting for SQL Server availability", ie);
+                }
+            }
+        }
+        throw lastException;
     }
 
     private static class DatabaseSettings {

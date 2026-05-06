@@ -11,7 +11,7 @@ import java.util.Optional;
 @Repository
 public interface CategoryRepository extends JpaRepository<Category, Long> {
 
-    @Query("SELECT c FROM Category c WHERE c.deletedAt IS NULL")
+    @Query("SELECT c FROM Category c WHERE c.deletedAt IS NULL AND c.isActive = true")
     List<Category> findAllActive();
 
     List<Category> findByParentCategoryIsNull();

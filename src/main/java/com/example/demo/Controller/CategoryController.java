@@ -7,11 +7,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/categories")
+@RequestMapping(path = {"/api/categories"})
 @CrossOrigin(origins = "http://localhost:4200")
 public class CategoryController {
 
@@ -19,7 +20,7 @@ public class CategoryController {
     private CategoryService categoryService;
 
     @PostMapping
-    public ResponseEntity<Category> registerCategory(@RequestBody CategoryRegistrationDto dto) {
+    public ResponseEntity<Category> registerCategory(@Valid @RequestBody CategoryRegistrationDto dto) {
         try {
             Category category = categoryService.registerCategory(dto);
             return ResponseEntity.ok(category);
@@ -41,7 +42,7 @@ public class CategoryController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Category> updateCategory(@PathVariable Long id, @RequestBody CategoryRegistrationDto dto) {
+    public ResponseEntity<Category> updateCategory(@PathVariable Long id, @Valid @RequestBody CategoryRegistrationDto dto) {
         try {
             Category category = categoryService.updateCategory(id, dto);
             return ResponseEntity.ok(category);

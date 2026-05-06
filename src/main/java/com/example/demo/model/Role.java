@@ -4,10 +4,9 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
 import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
-@Table(name = "Role")
+@Table(name = "role")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -16,29 +15,16 @@ public class Role {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "role_id")
     private Long id;
 
-    @Column(nullable = false, length = 50, unique = true)
+    @Column(name = "role_name", nullable = false, length = 50, unique = true)
     private String name;
 
-    @Column(length = 200)
+    @Column(length = 250)
     private String description;
 
-    @Column(nullable = false)
-    private Boolean isActive = true;
-
-    // Auditoría
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
-    @Column(name = "deleted_at")
-    private LocalDateTime deletedAt;
-
-    @Column(name = "restored_at")
-    private LocalDateTime restoredAt;
 }

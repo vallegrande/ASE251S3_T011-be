@@ -7,7 +7,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
-@Table(name = "Brand")
+@Table(name = "brand")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -16,18 +16,12 @@ public class Brand {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "brand_id")
     private Long id;
 
-    @Column(nullable = false, length = 100, unique = true)
+    @Column(name = "brand_name", nullable = false, length = 100, unique = true)
     private String name;
 
-    @Column(length = 500)
-    private String description;
-
-    @Column(nullable = false)
-    private Boolean isActive = true;
-
-    // Auditoría
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -35,10 +29,4 @@ public class Brand {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
-
-    @Column(name = "deleted_at")
-    private LocalDateTime deletedAt;
-
-    @Column(name = "restored_at")
-    private LocalDateTime restoredAt;
 }

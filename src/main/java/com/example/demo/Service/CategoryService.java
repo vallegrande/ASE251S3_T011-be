@@ -21,11 +21,18 @@ public class CategoryService {
         Category category = new Category();
         category.setName(dto.getName());
         category.setDescription(dto.getDescription());
+        category.setLevel(dto.getLevel() != null ? dto.getLevel() : 0);
+        category.setCode(dto.getCode());
+        category.setOrderDisplay(dto.getOrderDisplay() != null ? dto.getOrderDisplay() : 0);
+        category.setIsActive(dto.getIsActive() != null ? dto.getIsActive() : true);
+
         if (dto.getParentCategoryId() != null) {
             Optional<Category> parent = categoryRepository.findById(dto.getParentCategoryId());
             parent.ifPresent(category::setParentCategory);
         }
-        category.setIsActive(dto.getIsActive() != null ? dto.getIsActive() : true);
+
+        category.setDeletedAt(null);
+        category.setRestoredAt(null);
 
         return categoryRepository.save(category);
     }
@@ -48,11 +55,20 @@ public class CategoryService {
         Category category = optionalCategory.get();
         category.setName(dto.getName());
         category.setDescription(dto.getDescription());
+        if (dto.getLevel() != null) {
+            category.setLevel(dto.getLevel());
+        }
+        category.setCode(dto.getCode());
+        if (dto.getOrderDisplay() != null) {
+            category.setOrderDisplay(dto.getOrderDisplay());
+        }
         if (dto.getParentCategoryId() != null) {
             Optional<Category> parent = categoryRepository.findById(dto.getParentCategoryId());
             parent.ifPresent(category::setParentCategory);
         }
-        category.setIsActive(dto.getIsActive());
+        if (dto.getIsActive() != null) {
+            category.setIsActive(dto.getIsActive());
+        }
 
         return categoryRepository.save(category);
     }
@@ -65,6 +81,7 @@ public class CategoryService {
         }
 
         Category category = optionalCategory.get();
+        category.setIsActive(false);
         category.setDeletedAt(java.time.LocalDateTime.now());
         categoryRepository.save(category);
     }
@@ -77,6 +94,7 @@ public class CategoryService {
         }
 
         Category category = optionalCategory.get();
+        category.setIsActive(true);
         category.setDeletedAt(null);
         category.setRestoredAt(java.time.LocalDateTime.now());
         categoryRepository.save(category);

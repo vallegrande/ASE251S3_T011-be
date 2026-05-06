@@ -30,20 +30,23 @@ public class ProductService {
     public Product registerProduct(ProductRegistrationDto dto) {
         Product product = new Product();
         product.setName(dto.getName());
+        product.setActiveIngredient(dto.getActiveIngredient());
+        product.setPresentation(dto.getPresentation());
+        product.setBasePrice(dto.getPrice());
+        product.setImageUrl(dto.getImageUrl());
         product.setDescription(dto.getDescription());
-        product.setProductCode(dto.getProductCode());
-        product.setPrice(dto.getPrice());
-        product.setStockQuantity(dto.getStockQuantity());
+        product.setSku(dto.getProductCode());
+        product.setMetadata(dto.getMetadata());
+        product.setIsActive(dto.getIsActive() != null ? dto.getIsActive() : true);
 
         Optional<Category> category = categoryRepository.findById(dto.getCategoryId());
         category.ifPresent(product::setCategory);
 
-        if (dto.getBrandId() != null) {
-            Optional<Brand> brand = brandRepository.findById(dto.getBrandId());
-            brand.ifPresent(product::setBrand);
-        }
+        Optional<Brand> brand = brandRepository.findById(dto.getBrandId());
+        brand.ifPresent(product::setBrand);
 
-        product.setIsActive(dto.getIsActive() != null ? dto.getIsActive() : true);
+        product.setDeletedAt(null);
+        product.setRestoredAt(null);
 
         return productRepository.save(product);
     }
@@ -65,20 +68,23 @@ public class ProductService {
 
         Product product = optionalProduct.get();
         product.setName(dto.getName());
+        product.setActiveIngredient(dto.getActiveIngredient());
+        product.setPresentation(dto.getPresentation());
+        product.setBasePrice(dto.getPrice());
+        product.setImageUrl(dto.getImageUrl());
         product.setDescription(dto.getDescription());
-        product.setProductCode(dto.getProductCode());
-        product.setPrice(dto.getPrice());
-        product.setStockQuantity(dto.getStockQuantity());
+        product.setSku(dto.getProductCode());
+        product.setMetadata(dto.getMetadata());
 
         Optional<Category> category = categoryRepository.findById(dto.getCategoryId());
         category.ifPresent(product::setCategory);
 
-        if (dto.getBrandId() != null) {
-            Optional<Brand> brand = brandRepository.findById(dto.getBrandId());
-            brand.ifPresent(product::setBrand);
-        }
+        Optional<Brand> brand = brandRepository.findById(dto.getBrandId());
+        brand.ifPresent(product::setBrand);
 
-        product.setIsActive(dto.getIsActive());
+        if (dto.getIsActive() != null) {
+            product.setIsActive(dto.getIsActive());
+        }
 
         return productRepository.save(product);
     }
@@ -91,6 +97,7 @@ public class ProductService {
         }
 
         Product product = optionalProduct.get();
+        product.setIsActive(false);
         product.setDeletedAt(java.time.LocalDateTime.now());
         productRepository.save(product);
     }
@@ -103,6 +110,7 @@ public class ProductService {
         }
 
         Product product = optionalProduct.get();
+        product.setIsActive(true);
         product.setDeletedAt(null);
         product.setRestoredAt(java.time.LocalDateTime.now());
         productRepository.save(product);

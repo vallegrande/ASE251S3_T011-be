@@ -7,7 +7,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
-@Table(name = "Category")
+@Table(name = "category")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -16,19 +16,29 @@ public class Category {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "category_id")
     private Long id;
 
-    @Column(nullable = false, length = 100)
+    @Column(name = "category_name", nullable = false, length = 100)
     private String name;
 
-    @Column(length = 500)
+    @Column(length = 255)
     private String description;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_category_id")
     private Category parentCategory;
 
-    @Column(nullable = false)
+    @Column(name = "level", nullable = false)
+    private Integer level = 0;
+
+    @Column(name = "code", length = 20)
+    private String code;
+
+    @Column(name = "order_display", nullable = false)
+    private Integer orderDisplay = 0;
+
+    @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
 
     // Auditoría

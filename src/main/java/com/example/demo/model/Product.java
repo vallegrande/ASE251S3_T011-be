@@ -2,13 +2,14 @@ package com.example.demo.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
-@Table(name = "Product")
+@Table(name = "product")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -17,33 +18,45 @@ public class Product {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "product_id")
     private Long id;
 
-    @Column(nullable = false, length = 100)
+    @Column(name = "name", nullable = false, length = 200)
     private String name;
 
-    @Column(length = 500)
+    @Column(name = "active_ingredient", length = 200)
+    private String activeIngredient;
+
+    @Column(name = "presentation", length = 100)
+    private String presentation;
+
+    @JsonProperty("price")
+    @Column(name = "base_price", precision = 19, scale = 2, nullable = false)
+    private BigDecimal basePrice;
+
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
+    @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
-    @Column(length = 20, unique = true)
-    private String productCode;
+    @Column(name = "is_active", nullable = false)
+    private Boolean isActive = true;
 
-    @Column(precision = 10, scale = 2)
-    private BigDecimal price;
-
-    @Column
-    private Integer stockQuantity;
+    @JsonProperty("productCode")
+    @Column(name = "sku", nullable = false, length = 50, unique = true)
+    private String sku;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "brand_id")
+    @JoinColumn(name = "brand_id", nullable = false)
     private Brand brand;
 
-    @Column(nullable = false)
-    private Boolean isActive = true;
+    @Column(name = "metadata", columnDefinition = "NVARCHAR(MAX)")
+    private String metadata;
 
     // Auditoría
     @CreationTimestamp

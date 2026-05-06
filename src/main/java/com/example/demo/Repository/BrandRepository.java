@@ -11,7 +11,7 @@ import java.util.Optional;
 @Repository
 public interface BrandRepository extends JpaRepository<Brand, Long> {
 
-    @Query("SELECT b FROM Brand b WHERE b.deletedAt IS NULL")
+    @Query("SELECT b FROM Brand b")
     List<Brand> findAllActive();
 
     Optional<Brand> findByName(String name);

@@ -7,11 +7,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/products")
+@RequestMapping(path = {"/api/products"})
 @CrossOrigin(origins = "http://localhost:4200")
 public class ProductController {
 
@@ -19,7 +20,7 @@ public class ProductController {
     private ProductService productService;
 
     @PostMapping
-    public ResponseEntity<Product> registerProduct(@RequestBody ProductRegistrationDto dto) {
+    public ResponseEntity<Product> registerProduct(@Valid @RequestBody ProductRegistrationDto dto) {
         try {
             Product product = productService.registerProduct(dto);
             return ResponseEntity.ok(product);
@@ -41,7 +42,7 @@ public class ProductController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Product> updateProduct(@PathVariable Long id, @RequestBody ProductRegistrationDto dto) {
+    public ResponseEntity<Product> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductRegistrationDto dto) {
         try {
             Product product = productService.updateProduct(id, dto);
             return ResponseEntity.ok(product);

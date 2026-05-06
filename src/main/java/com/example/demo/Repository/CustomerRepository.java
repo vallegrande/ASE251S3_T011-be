@@ -11,11 +11,12 @@ import java.util.Optional;
 @Repository
 public interface CustomerRepository extends JpaRepository<Customer, Long> {
 
-    @Query("SELECT c FROM Customer c WHERE c.deletedAt IS NULL")
+    @Query("SELECT c FROM Customer c WHERE c.deletedAt IS NULL AND c.isActive = true")
     List<Customer> findAllActive();
 
     Optional<Customer> findByCustomerCode(String customerCode);
 
-    @Query("SELECT c FROM Customer c JOIN FETCH c.person WHERE c.id = :id AND c.deletedAt IS NULL")
-    Optional<Customer> findByIdWithPerson(Long id);
+    Optional<Customer> findByDocNumber(String docNumber);
+
+    Optional<Customer> findByEmail(String email);
 }

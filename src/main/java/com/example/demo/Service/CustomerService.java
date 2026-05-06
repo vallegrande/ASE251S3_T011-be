@@ -1,14 +1,13 @@
 package com.example.demo.Service;
 
 import com.example.demo.Repository.CustomerRepository;
-import com.example.demo.Repository.PersonRepository;
 import com.example.demo.dto.CustomerRegistrationDto;
 import com.example.demo.model.Customer;
-import com.example.demo.model.Person;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -19,33 +18,36 @@ public class CustomerService {
     @Autowired
     private CustomerRepository customerRepository;
 
-    @Autowired
-    private PersonRepository personRepository;
-
     @Transactional
     public Customer registerCustomer(CustomerRegistrationDto dto) {
-        // Crear Person
-        Person person = new Person();
-        person.setFirstName(dto.getFirstName());
-        person.setLastName(dto.getLastName());
-        person.setDocType(dto.getDocType());
-        person.setDocNumber(dto.getDocNumber());
-        person.setEmail(dto.getEmail());
-        person.setPhone(dto.getPhone());
-        person.setAddress(dto.getAddress());
-        person.setRegistrationDate(dto.getRegistrationDate() != null ? dto.getRegistrationDate() : LocalDateTime.now());
-        person.setIsActive(dto.getIsActive() != null ? dto.getIsActive() : true);
+        if (customerRepository.findByCustomerCode(dto.getCustomerCode()).isPresent()) {
+            throw new RuntimeException("Customer code already exists");
+        }
+        if (customerRepository.findByDocNumber(dto.getDocNumber()).isPresent()) {
+            throw new RuntimeException("Documento ya registrado");
+        }
+        if (customerRepository.findByEmail(dto.getEmail()).isPresent()) {
+            throw new RuntimeException("Email ya registrado");
+        }
 
-        person = personRepository.save(person);
-
-        // Crear Customer
         Customer customer = new Customer();
-        customer.setPerson(person);
         customer.setCustomerCode(dto.getCustomerCode());
+        customer.setDocType(dto.getDocType());
+        customer.setDocNumber(dto.getDocNumber());
+        customer.setFirstName(dto.getFirstName());
+        customer.setLastName(dto.getLastName());
+        customer.setEmail(dto.getEmail());
+        customer.setPhone(dto.getPhone());
+        customer.setAddress(dto.getAddress());
+        customer.setUbigeoId(dto.getUbigeoId());
+        customer.setPassword(dto.getPassword());
         customer.setTotalVisits(dto.getTotalVisits() != null ? dto.getTotalVisits() : 0);
         customer.setLastPurchaseDate(dto.getLastPurchaseDate());
-        customer.setCustomerSince(dto.getCustomerSince() != null ? dto.getCustomerSince() : LocalDateTime.now());
+        customer.setCustomerSince(dto.getCustomerSince() != null ? dto.getCustomerSince() : LocalDate.now());
         customer.setNotes(dto.getNotes());
+        customer.setIsActive(dto.getIsActive() != null ? dto.getIsActive() : true);
+        customer.setDeletedAt(null);
+        customer.setRestoredAt(null);
 
         return customerRepository.save(customer);
     }
@@ -55,38 +57,35 @@ public class CustomerService {
     }
 
     public Optional<Customer> findById(Long id) {
-        return customerRepository.findByIdWithPerson(id);
+        return customerRepository.findById(id);
     }
 
     @Transactional
     public Customer updateCustomer(Long id, CustomerRegistrationDto dto) {
-        Optional<Customer> optionalCustomer = customerRepository.findByIdWithPerson(id);
+        Optional<Customer> optionalCustomer = customerRepository.findById(id);
         if (optionalCustomer.isEmpty()) {
             throw new RuntimeException("Customer not found");
         }
 
         Customer customer = optionalCustomer.get();
-        Person person = customer.getPerson();
 
-        // Actualizar Person
-        person.setFirstName(dto.getFirstName());
-        person.setLastName(dto.getLastName());
-        person.setDocType(dto.getDocType());
-        person.setDocNumber(dto.getDocNumber());
-        person.setEmail(dto.getEmail());
-        person.setPhone(dto.getPhone());
-        person.setAddress(dto.getAddress());
-        person.setRegistrationDate(dto.getRegistrationDate());
-        person.setIsActive(dto.getIsActive());
-
-        personRepository.save(person);
-
-        // Actualizar Customer
         customer.setCustomerCode(dto.getCustomerCode());
-        customer.setTotalVisits(dto.getTotalVisits());
+        customer.setDocType(dto.getDocType());
+        customer.setDocNumber(dto.getDocNumber());
+        customer.setFirstName(dto.getFirstName());
+        customer.setLastName(dto.getLastName());
+        customer.setEmail(dto.getEmail());
+        customer.setPhone(dto.getPhone());
+        customer.setAddress(dto.getAddress());
+        customer.setUbigeoId(dto.getUbigeoId());
+        customer.setPassword(dto.getPassword());
+        customer.setTotalVisits(dto.getTotalVisits() != null ? dto.getTotalVisits() : customer.getTotalVisits());
         customer.setLastPurchaseDate(dto.getLastPurchaseDate());
-        customer.setCustomerSince(dto.getCustomerSince());
+        customer.setCustomerSince(dto.getCustomerSince() != null ? dto.getCustomerSince() : customer.getCustomerSince());
         customer.setNotes(dto.getNotes());
+        if (dto.getIsActive() != null) {
+            customer.setIsActive(dto.getIsActive());
+        }
 
         return customerRepository.save(customer);
     }
@@ -99,13 +98,9 @@ public class CustomerService {
         }
 
         Customer customer = optionalCustomer.get();
+        customer.setIsActive(false);
         customer.setDeletedAt(LocalDateTime.now());
         customerRepository.save(customer);
-
-        // También marcar Person como deleted si es necesario
-        Person person = customer.getPerson();
-        person.setDeletedAt(LocalDateTime.now());
-        personRepository.save(person);
     }
 
     @Transactional
@@ -116,13 +111,9 @@ public class CustomerService {
         }
 
         Customer customer = optionalCustomer.get();
+        customer.setIsActive(true);
         customer.setDeletedAt(null);
         customer.setRestoredAt(LocalDateTime.now());
         customerRepository.save(customer);
-
-        Person person = customer.getPerson();
-        person.setDeletedAt(null);
-        person.setRestoredAt(LocalDateTime.now());
-        personRepository.save(person);
     }
 }
