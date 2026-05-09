@@ -1,4 +1,3 @@
-
 IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = 'Agrimarket')
 BEGIN
     CREATE DATABASE Agrimarket;
@@ -6,7 +5,29 @@ END;
 GO
 
 USE Agrimarket;
-GO
+
+
+
+select * from category
+select * from product
+select * from supplier
+select * from customer
+select * from brand
+select * from store
+select * from ubigeo
+
+DELETE FROM product;
+DBCC CHECKIDENT ('product', RESEED, 0);
+
+DELETE FROM supplier;
+DBCC CHECKIDENT ('supplier', RESEED, 0);
+
+DELETE FROM customer;
+DBCC CHECKIDENT ('customer', RESEED, 0);
+
+DELETE FROM category;
+DBCC CHECKIDENT ('category', RESEED, 0);
+
 
 -- =====================================================
 -- TABLAS MAESTRAS
@@ -128,14 +149,26 @@ CREATE TABLE category (
     restored_at DATETIME2 NULL,
     CONSTRAINT FK_category_parent FOREIGN KEY (parent_category_id) REFERENCES category(category_id)
 );
+CREATE TABLE category (
+    category_id INT IDENTITY(1,1) PRIMARY KEY,
+    category_name VARCHAR(100) NOT NULL,
+    parent_category_id INT NULL,
+    description VARCHAR(255) NULL,
+    level INT NOT NULL DEFAULT 0,
+    is_active BIT NOT NULL DEFAULT 1,
+    code VARCHAR(20) NULL,
+    order_display INT NOT NULL DEFAULT 0,
+    created_at DATETIME2 NOT NULL DEFAULT GETDATE(),
+    updated_at DATETIME2 NOT NULL DEFAULT GETDATE(),
+    deleted_at DATETIME2 NULL,
+    restored_at DATETIME2 NULL,
+    CONSTRAINT FK_category_parent FOREIGN KEY (parent_category_id) REFERENCES category(category_id)
+);
 GO
 
 -- 8. SUPPLIER (proveedor)
 CREATE TABLE supplier (
-    supplier_id INT IDENTITY(1,1) PRIMARY KEY,INSERT INTO store (name, address, ubigeo_id, phone, schedule, latitude, longitude, location) VALUES
-('Agrimarket Centro', 'Av. San Vicente N° 123', 4, '01-2345678', 'Lun-Sáb 8am-6pm', -13.0750, -76.3830, geography::Point(-13.0750, -76.3830, 4326)),
-('Agrimarket Sur', 'Carretera Panamericana Sur Km 145', 4, '01-8765432', 'Lun-Dom 8am-8pm', -13.0900, -76.3900, geography::Point(-13.0900, -76.3900, 4326)),
-('Agrimarket Norte', 'Jr. Los Agricultores 456', 5, '01-4567890', 'Lun-Sáb 9am-5pm', -13.0600, -76.3780, geography::Point(-13.0600, -76.3780, 4326));
+    supplier_id INT IDENTITY(1,1) PRIMARY KEY,
     supplier_code VARCHAR(20) NOT NULL UNIQUE,
     business_name VARCHAR(100) NOT NULL,
     doc_type VARCHAR(20) NOT NULL,
@@ -325,6 +358,14 @@ INSERT INTO role (role_name, description) VALUES
 ('ASESOR', 'Ingeniero o técnico que brinda asesorías agrícolas');
 GO
 
+select * from ubigeo
+select * from store
+select * from category
+select * from brand
+select * from product
+select * from supplier
+select * from customer
+
 -- TIENDAS (3 sucursales en San Vicente de Cañete)
 INSERT INTO store (name, address, ubigeo_id, phone, schedule, latitude, longitude, location) VALUES
 ('Agrimarket Centro', 'Av. San Vicente N° 123', 4, '01-2345678', 'Lun-Sáb 8am-6pm', -13.0750, -76.3830, geography::Point(-13.0750, -76.3830, 4326)),
@@ -351,6 +392,3 @@ INSERT INTO category (category_name, parent_category_id, description, level, cod
 ('Fertilizantes', 2, 'Abonos y fertilizantes para el suelo', 1, 'FERT', 1, 1),
 ('Bioestimulantes', 2, 'Estimulantes del crecimiento vegetal', 1, 'BIO', 2, 1);
 GO
-
-
-
