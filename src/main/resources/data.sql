@@ -1,37 +1,14 @@
+
 IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = 'Agrimarket')
 BEGIN
     CREATE DATABASE Agrimarket;
 END;
-GO
+
 
 USE Agrimarket;
 
 
-
-select * from category
-select * from product
-select * from supplier
-select * from customer
-select * from brand
-select * from store
-select * from ubigeo
-
-DELETE FROM product;
-DBCC CHECKIDENT ('product', RESEED, 0);
-
-DELETE FROM supplier;
-DBCC CHECKIDENT ('supplier', RESEED, 0);
-
-DELETE FROM customer;
-DBCC CHECKIDENT ('customer', RESEED, 0);
-
-DELETE FROM category;
-DBCC CHECKIDENT ('category', RESEED, 0);
-
-
--- =====================================================
 -- TABLAS MAESTRAS
--- =====================================================
 
 -- 1. UBIGEO (departamento, provincia, distrito)
 CREATE TABLE ubigeo (
@@ -52,7 +29,7 @@ CREATE TABLE role (
     created_at DATETIME2 NOT NULL DEFAULT GETDATE()
 );
 GO
-
+	
 -- 3. STORE (tienda con geolocalización)
 CREATE TABLE store (
     store_id INT IDENTITY(1,1) PRIMARY KEY,
@@ -149,22 +126,6 @@ CREATE TABLE category (
     restored_at DATETIME2 NULL,
     CONSTRAINT FK_category_parent FOREIGN KEY (parent_category_id) REFERENCES category(category_id)
 );
-CREATE TABLE category (
-    category_id INT IDENTITY(1,1) PRIMARY KEY,
-    category_name VARCHAR(100) NOT NULL,
-    parent_category_id INT NULL,
-    description VARCHAR(255) NULL,
-    level INT NOT NULL DEFAULT 0,
-    is_active BIT NOT NULL DEFAULT 1,
-    code VARCHAR(20) NULL,
-    order_display INT NOT NULL DEFAULT 0,
-    created_at DATETIME2 NOT NULL DEFAULT GETDATE(),
-    updated_at DATETIME2 NOT NULL DEFAULT GETDATE(),
-    deleted_at DATETIME2 NULL,
-    restored_at DATETIME2 NULL,
-    CONSTRAINT FK_category_parent FOREIGN KEY (parent_category_id) REFERENCES category(category_id)
-);
-GO
 
 -- 8. SUPPLIER (proveedor)
 CREATE TABLE supplier (
@@ -211,9 +172,7 @@ CREATE TABLE product (
 );
 GO
 
--- =====================================================
 -- TABLAS TRANSACCIONALES
--- =====================================================
 
 -- 10. INVENTORY (stock por tienda)
 CREATE TABLE inventory (
@@ -358,6 +317,7 @@ INSERT INTO role (role_name, description) VALUES
 ('ASESOR', 'Ingeniero o técnico que brinda asesorías agrícolas');
 GO
 
+select * from [order]
 select * from ubigeo
 select * from store
 select * from category
@@ -365,6 +325,9 @@ select * from brand
 select * from product
 select * from supplier
 select * from customer
+select * from payment
+
+
 
 -- TIENDAS (3 sucursales en San Vicente de Cañete)
 INSERT INTO store (name, address, ubigeo_id, phone, schedule, latitude, longitude, location) VALUES
@@ -392,3 +355,120 @@ INSERT INTO category (category_name, parent_category_id, description, level, cod
 ('Fertilizantes', 2, 'Abonos y fertilizantes para el suelo', 1, 'FERT', 1, 1),
 ('Bioestimulantes', 2, 'Estimulantes del crecimiento vegetal', 1, 'BIO', 2, 1);
 GO
+
+-- CLIENTES
+INSERT INTO customer (customer_code, doc_type, doc_number, first_name, last_name, email, phone, address, ubigeo_id, password, total_visits, customer_since, is_active)
+VALUES 
+('CLT-001', 'DNI', '12345678', 'Juan', 'Perez', 'juan1@agricultor.com', '987654321', 'Fundo San Juan', 4, NULL, 0, GETDATE(), 1),
+('CLT-002', 'DNI', '87654321', 'Maria', 'Rojas', 'maria1@agricultor.com', '987654322', 'Fundo Santa Maria', 5, 'clave123', 0, GETDATE(), 1),
+('CLT-003', 'DNI', '11223344', 'Carlos', 'Lopez', 'carlos1@agricultor.com', '987654323', 'Fundo Los Pinos', 6, NULL, 0, GETDATE(), 1),
+('CLT-004', 'RUC', '20123456789', 'Agroexport S.A.', 'Contacto', 'agroexport@empresa.com', '987654324', 'Av. Principal 456', 4, NULL, 0, GETDATE(), 1),
+('CLT-005', 'DNI', '99887766', 'Ana', 'Martinez', 'ana1@agricultor.com', '987654325', 'Fundo La Esperanza', 5, 'ana123', 0, GETDATE(), 1),
+('CLT-006', 'DNI', '55443322', 'Luis', 'Gomez', 'luis1@agricultor.com', '987654326', 'Fundo San Pedro', 6, NULL, 0, GETDATE(), 1),
+('CLT-007', 'DNI', '66778899', 'Rosa', 'Diaz', 'rosa1@agricultor.com', '987654327', 'Fundo La Victoria', 4, NULL, 0, GETDATE(), 1),
+('CLT-008', 'DNI', '44332211', 'Pedro', 'Ramirez', 'pedro1@agricultor.com', '987654328', 'Fundo El Milagro', 5, NULL, 0, GETDATE(), 1),
+('CLT-009', 'DNI', '55667788', 'Sofia', 'Torres', 'sofia1@agricultor.com', '987654329', 'Fundo Santa Rosa', 6, 'sofia123', 0, GETDATE(), 1),
+('CLT-010', 'DNI', '88997766', 'Jorge', 'Castro', 'jorge1@agricultor.com', '987654330', 'Fundo San Luis', 4, NULL, 0, GETDATE(), 1),
+('CLT-011', 'DNI', '33445566', 'Lucia', 'Mendoza', 'lucia1@agricultor.com', '987654331', 'Fundo Los Olivos', 5, NULL, 0, GETDATE(), 1),
+('CLT-012', 'DNI', '77889900', 'Diego', 'Reyes', 'diego1@agricultor.com', '987654332', 'Fundo El Carmen', 6, NULL, 0, GETDATE(), 1),
+('CLT-013', 'DNI', '12344321', 'Marta', 'Flores', 'marta1@agricultor.com', '987654333', 'Fundo La Unión', 4, NULL, 0, GETDATE(), 1),
+('CLT-014', 'DNI', '56781234', 'Ricardo', 'Ortiz', 'ricardo1@agricultor.com', '987654334', 'Fundo Los Ángeles', 5, NULL, 0, GETDATE(), 1),
+('CLT-015', 'DNI', '98761234', 'Patricia', 'Vega', 'patricia1@agricultor.com', '987654335', 'Fundo San Antonio', 6, NULL, 0, GETDATE(), 1);
+
+
+INSERT INTO product (name, base_price, sku, category_id, brand_id, is_active)
+VALUES 
+('Abafin 1.8 EC', 65.00, 'ABF-001', 4, 1, 1),
+('Amistar Xtra', 250.00, 'AMX-001', 3, 2, 1);
+
+INSERT INTO product 
+(name, active_ingredient, presentation, base_price, image_url, description, sku, category_id, brand_id, is_active)
+VALUES
+('Confidor 350 SC', 'Imidacloprid', '1 Litro', 120.00, NULL, 'Insecticida sistémico para control de plagas', 'CNF-001', 4, 1, 1),
+('Score 250 EC', 'Difenoconazole', '1 Litro', 180.00, NULL, 'Fungicida para control preventivo y curativo', 'SCR-001', 3, 2, 1),
+('Ridomil Gold', 'Metalaxil', '500 Gramos', 95.00, NULL, 'Fungicida de acción sistémica', 'RDM-001', 3, 6, 1),
+('Karate Zeon', 'Lambda Cyhalothrin', '1 Litro', 145.00, NULL, 'Insecticida de amplio espectro', 'KRZ-001', 4, 2, 1),
+('Urea Agrícola', 'Nitrógeno', '50 Kg', 110.00, NULL, 'Fertilizante nitrogenado', 'URE-001', 5, 10, 1),
+('NPK 20-20-20', 'NPK Balanceado', '25 Kg', 150.00, NULL, 'Fertilizante completo para cultivos', 'NPK-001', 5, 11, 1),
+('Rooting Plus', 'Extractos Vegetales', '1 Litro', 85.00, NULL, 'Bioestimulante radicular', 'RTP-001', 6, 12, 1),
+('AminoGrow', 'Aminoácidos', '1 Litro', 98.00, NULL, 'Bioestimulante foliar', 'AMG-001', 6, 12, 1),
+('Tracer 120 SC', 'Spinosad', '250 ml', 210.00, NULL, 'Insecticida biológico', 'TRC-001', 4, 7, 1),
+('Cuprofix', 'Oxicloruro de Cobre', '1 Kg', 75.00, NULL, 'Fungicida cúprico de contacto', 'CPF-001', 3, 8, 1),
+('Glyphosate 480 SL', 'Glyphosate', '1 Galón', 65.00, NULL, 'Herbicida sistémico no selectivo', 'GLY-001', 4, 5, 1),
+('Biozyme TF', 'Fitohormonas', '1 Litro', 135.00, NULL, 'Bioestimulante para crecimiento vegetal', 'BZT-001', 6, 9, 1),
+('Fosfato Diamónico', 'Fósforo y Nitrógeno', '50 Kg', 170.00, NULL, 'Fertilizante fosfatado', 'FDA-001', 5, 10, 1);
+
+--indice de busqueda por DNI, propuesta 1
+
+SELECT *
+FROM customer
+WHERE doc_number = '12345678';
+
+CREATE INDEX IX_customer_doc_number
+ON customer(doc_number);
+EXEC sp_helpindex 'customer';
+
+
+--indice pedidos de clientes 
+
+SELECT *
+FROM [order]
+WHERE customer_id = 5;
+
+CREATE INDEX IX_order_customer
+ON [order](customer_id);
+EXEC sp_helpindex 'order';
+
+
+-- PROPUESTA 2 indice compuesto
+-- Índice compuesto para búsquedas de productos por categoría y marca
+
+SELECT *
+FROM product
+WHERE category_id = 4
+AND brand_id = 2;
+
+CREATE INDEX IX_product_category_brand
+ON product(category_id, brand_id);
+
+EXEC sp_helpindex 'product';
+
+
+-- PROPUESTA 3
+-- Índice UNIQUE para evitar SKUs duplicados y acelerar busquedas
+
+SELECT *
+FROM product
+WHERE sku = 'AMX-001';
+
+CREATE UNIQUE INDEX IX_product_sku_unique
+ON product(sku);
+
+EXEC sp_helpindex 'product';
+
+
+-- PROPUESTA 4
+-- Índice NONCLUSTERED para búsquedas y ordenamiento por fecha de pedido
+
+SELECT *
+FROM [order]
+WHERE order_date >= '2025-01-01'
+ORDER BY order_date DESC;
+
+CREATE NONCLUSTERED INDEX IX_order_order_date
+ON [order](order_date);
+
+EXEC sp_helpindex 'order';
+
+-- PROPUESTA 5
+-- Índice FILTERED para productos activos
+
+SELECT *
+FROM product
+WHERE is_active = 1;
+
+CREATE NONCLUSTERED INDEX IX_product_active
+ON product(is_active)
+WHERE is_active = 1;
+
+EXEC sp_helpindex 'product';
