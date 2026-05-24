@@ -14,11 +14,19 @@ public class CorsConfig {
     @Bean
     public CorsFilter corsFilter() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:4200"));
+        
+        // Permitir todos los orígenes (para pruebas en AWS)
+        configuration.setAllowedOriginPatterns(List.of("*"));
+        
+        // Permitir todos los métodos HTTP
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        
+        // Permitir todas las cabeceras
         configuration.setAllowedHeaders(List.of("*"));
+        
+        // Permitir credenciales (cookies, auth headers)
         configuration.setAllowCredentials(true);
-
+        
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return new CorsFilter(source);
