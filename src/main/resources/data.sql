@@ -278,14 +278,14 @@ CREATE TABLE advisory (
 -- 18. CART (Estructura transaccional para persistir carritos abandonados o activos)
 CREATE TABLE cart (
     cart_id INT IDENTITY(1,1) PRIMARY KEY,
-    customer_id INT NULL,
     session_token VARCHAR(255) NULL,
     total_amount DECIMAL(19,2) NOT NULL DEFAULT 0,
-    created_at DATETIME2 NOT NULL DEFAULT GETDATE(),
-    updated_at DATETIME2 NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT FK_cart_customer FOREIGN KEY (customer_id) REFERENCES customer(customer_id),
-    CONSTRAINT CHK_cart_owner CHECK (customer_id IS NOT NULL OR session_token IS NOT NULL)
+    customer_id INT NULL,
+    created_at DATETIME2 DEFAULT GETDATE(),
+    updated_at DATETIME2 DEFAULT GETDATE(),
+    CONSTRAINT FK_cart_customer FOREIGN KEY (customer_id) REFERENCES customer(customer_id)
 );
+
 
 CREATE INDEX IX_cart_customer_id ON cart(customer_id);
 CREATE INDEX IX_cart_session_token ON cart(session_token);
@@ -298,14 +298,22 @@ CREATE TABLE cart_item (
     product_id INT NOT NULL,
     quantity INT NOT NULL,
     unit_price DECIMAL(19,2) NOT NULL,
-    added_at DATETIME2 NOT NULL DEFAULT GETDATE(),
+    added_at DATETIME2 DEFAULT GETDATE(),
     CONSTRAINT FK_cartitem_cart FOREIGN KEY (cart_id) REFERENCES cart(cart_id) ON DELETE CASCADE,
-    CONSTRAINT FK_cartitem_product FOREIGN KEY (product_id) REFERENCES product(product_id),
-    CONSTRAINT CHK_quantity_positive_cart CHECK (quantity > 0)
+    CONSTRAINT FK_cartitem_product FOREIGN KEY (product_id) REFERENCES product(product_id)
 );
 
 CREATE INDEX IX_cartitem_cart_id ON cart_item(cart_id);
 CREATE INDEX IX_cartitem_product_id ON cart_item(product_id);
+
+INSERT INTO inventory (product_id, store_id, current_stock, minimum_stock, created_at, updated_at) 
+VALUES (1, 1, 100, 5, GETDATE(), GETDATE());
+
+INSERT INTO inventory (product_id, store_id, current_stock, minimum_stock, created_at, updated_at) 
+VALUES (7, 1, 50, 5, GETDATE(), GETDATE());
+
+
+
 
 -- ========================================================
 -- 1. REGISTROS DE UBIGEO
