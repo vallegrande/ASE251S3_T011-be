@@ -2,6 +2,7 @@ package com.example.demo.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.math.BigDecimal;
 
 @Entity
@@ -10,12 +11,13 @@ import java.math.BigDecimal;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class OrderDetail {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "order_detail_id")
-    private Long id;
+    private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id", nullable = false)
@@ -30,10 +32,4 @@ public class OrderDetail {
 
     @Column(name = "unit_price", precision = 19, scale = 2, nullable = false)
     private BigDecimal unitPrice;
-
-    @Column(name = "subtotal", precision = 19, scale = 2, nullable = false)
-    private BigDecimal subtotal;
-
-    @Column(name = "discount", precision = 19, scale = 2)
-    private BigDecimal discount = BigDecimal.ZERO;
 }

@@ -2,10 +2,9 @@ package com.example.demo.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
 @Table(name = "installment")
@@ -13,12 +12,13 @@ import org.hibernate.annotations.CreationTimestamp;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Installment {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "installment_id")
-    private Long id;
+    private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "payment_id", nullable = false)
@@ -28,18 +28,14 @@ public class Installment {
     private Integer installmentNumber;
 
     @Column(name = "installment_amount", precision = 19, scale = 2, nullable = false)
-    private BigDecimal amount;
+    private BigDecimal installmentAmount;
 
     @Column(name = "due_date", nullable = false)
     private LocalDate dueDate;
 
     @Column(name = "payment_date")
-    private LocalDateTime paymentDate;
+    private LocalDate paymentDate;
 
     @Column(name = "status", nullable = false, length = 20)
-    private String status; // PENDING, PAID, OVERDUE
-
-    @CreationTimestamp
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
+    private String status = "pendiente";
 }

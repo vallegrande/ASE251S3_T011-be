@@ -9,7 +9,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CartResponseDto {
+
     private String cartToken;
     private List<CartItemResponseDto> items;
-    private BigDecimal total;
+    private BigDecimal totalAmount;
 }

@@ -10,17 +10,18 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class OrderResponseDto {
-    private Long id;
-    private String orderNumber;
-    private Long customerId;
-    private String customerName;
-    private Long storeId;
-    private String storeName;
+
+    private Integer id;
+    private Integer customerId;
+    private Integer storeId;
+    private Integer deliveryPersonId;
     private LocalDateTime orderDate;
     private String status;
     private String deliveryType;
-    private BigDecimal subtotal;
-    private BigDecimal tax;
-    private BigDecimal total;
+    private String deliveryAddress;
+    private LocalDateTime deliveryDate;
+    private BigDecimal totalAmount;
     private List<OrderDetailResponseDto> details;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

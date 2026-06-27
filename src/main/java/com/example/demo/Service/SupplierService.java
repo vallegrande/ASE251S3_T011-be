@@ -2,7 +2,7 @@ package com.example.demo.Service;
 
 import com.example.demo.model.Supplier;
 import com.example.demo.Repository.SupplierRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -10,10 +10,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class SupplierService {
 
-    @Autowired
-    private SupplierRepository repository;
+    private final SupplierRepository repository;
 
     public List<Supplier> listarTodos() {
         return repository.findAll();
@@ -23,7 +23,7 @@ public class SupplierService {
         return repository.findByIsActive(true);
     }
 
-    public Supplier buscarPorId(Long id) {
+    public Supplier buscarPorId(Integer id) {
         return repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Proveedor no encontrado con ID: " + id));
     }
@@ -37,7 +37,7 @@ public class SupplierService {
     }
 
     @Transactional
-    public Supplier actualizar(Long id, Supplier supplierActualizado) {
+    public Supplier actualizar(Integer id, Supplier supplierActualizado) {
         Supplier supplier = buscarPorId(id);
 
         supplier.setSupplierCode(supplierActualizado.getSupplierCode());
@@ -58,7 +58,7 @@ public class SupplierService {
     }
 
     @Transactional
-    public void eliminarLogico(Long id) {
+    public void eliminarLogico(Integer id) {
         Supplier supplier = buscarPorId(id);
         supplier.setIsActive(false);
         supplier.setDeletedAt(LocalDateTime.now());
@@ -66,7 +66,7 @@ public class SupplierService {
     }
 
     @Transactional
-    public void restaurar(Long id) {
+    public void restaurar(Integer id) {
         Supplier supplier = buscarPorId(id);
         supplier.setIsActive(true);
         supplier.setDeletedAt(null);

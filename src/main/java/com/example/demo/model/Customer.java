@@ -2,6 +2,7 @@ package com.example.demo.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import org.hibernate.annotations.CreationTimestamp;
@@ -13,12 +14,13 @@ import org.hibernate.annotations.UpdateTimestamp;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Customer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "customer_id")
-    private Long id;
+    private Integer id;
 
     @Column(name = "customer_code", nullable = false, length = 20, unique = true)
     private String customerCode;
@@ -47,6 +49,10 @@ public class Customer {
     @Column(name = "ubigeo_id")
     private Integer ubigeoId;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ubigeo_id", insertable = false, updatable = false)
+    private Ubigeo ubigeo;
+
     @Column(name = "password", length = 255)
     private String password;
 
@@ -65,7 +71,6 @@ public class Customer {
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
 
-    // Auditoría
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

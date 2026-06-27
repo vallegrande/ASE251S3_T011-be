@@ -2,7 +2,7 @@ package com.example.demo.Controller;
 
 import com.example.demo.model.Supplier;
 import com.example.demo.Service.SupplierService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,11 +12,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping(path = {"/api/suppliers"})
-@CrossOrigin(origins = "http://localhost:4200")
+@RequiredArgsConstructor
 public class SupplierController {
 
-    @Autowired
-    private SupplierService service;
+    private final SupplierService service;
 
     @GetMapping
     public List<Supplier> listarTodos() {
@@ -29,7 +28,7 @@ public class SupplierController {
     }
 
     @GetMapping("/{id}")
-    public Supplier obtenerPorId(@PathVariable Long id) {
+    public Supplier obtenerPorId(@PathVariable Integer id) {
         return service.buscarPorId(id);
     }
 
@@ -39,18 +38,18 @@ public class SupplierController {
     }
 
     @PutMapping("/{id}")
-    public Supplier actualizar(@PathVariable Long id, @Valid @RequestBody Supplier supplier) {
+    public Supplier actualizar(@PathVariable Integer id, @Valid @RequestBody Supplier supplier) {
         return service.actualizar(id, supplier);
     }
 
     @PatchMapping("/{id}/eliminar")
-    public ResponseEntity<Void> eliminarLogico(@PathVariable Long id) {
+    public ResponseEntity<Void> eliminarLogico(@PathVariable Integer id) {
         service.eliminarLogico(id);
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/restaurar")
-    public ResponseEntity<Void> restaurar(@PathVariable Long id) {
+    public ResponseEntity<Void> restaurar(@PathVariable Integer id) {
         service.restaurar(id);
         return ResponseEntity.noContent().build();
     }

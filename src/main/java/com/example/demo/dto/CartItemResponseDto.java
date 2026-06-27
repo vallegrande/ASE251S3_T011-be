@@ -2,15 +2,17 @@ package com.example.demo.dto;
 
 import lombok.*;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class CartItemResponseDto {
-    private Long productId;
-    private String productName;
+
+    private Integer id;
+    private Integer productId;
     private Integer quantity;
     private BigDecimal unitPrice;
-    private BigDecimal subtotal;
+    private LocalDateTime addedAt;
 }

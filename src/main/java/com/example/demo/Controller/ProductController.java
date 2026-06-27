@@ -3,7 +3,7 @@ package com.example.demo.Controller;
 import com.example.demo.Service.ProductService;
 import com.example.demo.dto.ProductRegistrationDto;
 import com.example.demo.model.Product;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,11 +13,10 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping(path = {"/api/products"})
-@CrossOrigin(origins = "http://localhost:4200")
+@RequiredArgsConstructor
 public class ProductController {
 
-    @Autowired
-    private ProductService productService;
+    private final ProductService productService;
 
     @PostMapping
     public ResponseEntity<Product> registerProduct(@Valid @RequestBody ProductRegistrationDto dto) {
@@ -36,13 +35,13 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Product> getProductById(@PathVariable Long id) {
+    public ResponseEntity<Product> getProductById(@PathVariable Integer id) {
         Optional<Product> product = productService.findById(id);
         return product.map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Product> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductRegistrationDto dto) {
+    public ResponseEntity<Product> updateProduct(@PathVariable Integer id, @Valid @RequestBody ProductRegistrationDto dto) {
         try {
             Product product = productService.updateProduct(id, dto);
             return ResponseEntity.ok(product);
@@ -52,7 +51,7 @@ public class ProductController {
     }
 
     @PatchMapping("/{id}/delete")
-    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteProduct(@PathVariable Integer id) {
         try {
             productService.deleteLogical(id);
             return ResponseEntity.noContent().build();
@@ -62,7 +61,7 @@ public class ProductController {
     }
 
     @PatchMapping("/{id}/restore")
-    public ResponseEntity<Void> restoreProduct(@PathVariable Long id) {
+    public ResponseEntity<Void> restoreProduct(@PathVariable Integer id) {
         try {
             productService.restore(id);
             return ResponseEntity.noContent().build();

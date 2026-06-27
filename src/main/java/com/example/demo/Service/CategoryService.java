@@ -3,7 +3,7 @@ package com.example.demo.Service;
 import com.example.demo.Repository.CategoryRepository;
 import com.example.demo.dto.CategoryRegistrationDto;
 import com.example.demo.model.Category;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,10 +11,10 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class CategoryService {
 
-    @Autowired
-    private CategoryRepository categoryRepository;
+    private final CategoryRepository categoryRepository;
 
     @Transactional
     public Category registerCategory(CategoryRegistrationDto dto) {
@@ -41,12 +41,12 @@ public class CategoryService {
         return categoryRepository.findAllActive();
     }
 
-    public Optional<Category> findById(Long id) {
+    public Optional<Category> findById(Integer id) {
         return categoryRepository.findById(id);
     }
 
     @Transactional
-    public Category updateCategory(Long id, CategoryRegistrationDto dto) {
+    public Category updateCategory(Integer id, CategoryRegistrationDto dto) {
         Optional<Category> optionalCategory = categoryRepository.findById(id);
         if (optionalCategory.isEmpty()) {
             throw new RuntimeException("Category not found");
@@ -74,7 +74,7 @@ public class CategoryService {
     }
 
     @Transactional
-    public void deleteLogical(Long id) {
+    public void deleteLogical(Integer id) {
         Optional<Category> optionalCategory = categoryRepository.findById(id);
         if (optionalCategory.isEmpty()) {
             throw new RuntimeException("Category not found");
@@ -87,7 +87,7 @@ public class CategoryService {
     }
 
     @Transactional
-    public void restore(Long id) {
+    public void restore(Integer id) {
         Optional<Category> optionalCategory = categoryRepository.findById(id);
         if (optionalCategory.isEmpty()) {
             throw new RuntimeException("Category not found");

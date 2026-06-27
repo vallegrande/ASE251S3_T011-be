@@ -1,6 +1,7 @@
 package com.example.demo.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import jakarta.validation.constraints.*;
@@ -14,12 +15,13 @@ import org.hibernate.annotations.UpdateTimestamp;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Supplier {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "supplier_id")
-    private Long idSupplier;
+    private Integer id;
 
     @NotBlank(message = "El código del proveedor es obligatorio")
     @Size(max = 20, message = "El código no puede exceder 20 caracteres")
@@ -61,6 +63,10 @@ public class Supplier {
     @Column(name = "ubigeo_id")
     private Integer ubigeoId;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ubigeo_id", insertable = false, updatable = false)
+    private Ubigeo ubigeo;
+
     @Size(max = 100, message = "El contacto no puede exceder 100 caracteres")
     @Column(name = "contact_person", length = 100)
     private String contactPerson;
@@ -68,7 +74,6 @@ public class Supplier {
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
 
-    // Auditoría
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

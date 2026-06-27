@@ -26,19 +26,19 @@ public class ProductRegistrationDto {
     @Size(max = 500, message = "La descripción no puede exceder 500 caracteres")
     private String description;
 
-    @NotBlank(message = "El código del producto es obligatorio")
-    @Size(max = 50, message = "El código no puede exceder 50 caracteres")
-    private String productCode;
+    @NotBlank(message = "El SKU es obligatorio")
+    @Size(max = 50, message = "El SKU no puede exceder 50 caracteres")
+    private String sku;
 
-    @NotNull(message = "El precio es obligatorio")
-    @DecimalMin(value = "0.01", message = "El precio debe ser mayor a 0")
-    private BigDecimal price;
+    @NotNull(message = "El precio base es obligatorio")
+    @DecimalMin(value = "0.01", message = "El precio base debe ser mayor a 0")
+    private BigDecimal basePrice;
 
     @NotNull(message = "La categoría es obligatoria")
-    private Long categoryId;
+    private Integer categoryId;
 
     @NotNull(message = "La marca es obligatoria")
-    private Long brandId;
+    private Integer brandId;
 
     private String metadata;
 

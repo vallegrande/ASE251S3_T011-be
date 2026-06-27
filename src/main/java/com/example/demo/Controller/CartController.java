@@ -2,17 +2,16 @@ package com.example.demo.Controller;
 
 import com.example.demo.Service.CartService;
 import com.example.demo.dto.CartResponseDto;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/cart")
-@CrossOrigin(origins = "*")
+@RequiredArgsConstructor
 public class CartController {
 
-    @Autowired
-    private CartService cartService;
+    private final CartService cartService;
 
     @GetMapping
     public ResponseEntity<CartResponseDto> getCart(@RequestParam(required = false) String cartToken) {
@@ -22,7 +21,7 @@ public class CartController {
     @PostMapping("/add")
     public ResponseEntity<CartResponseDto> addItem(
             @RequestParam String cartToken,
-            @RequestParam Long productId,
+            @RequestParam Integer productId,
             @RequestParam Integer quantity) {
         return ResponseEntity.ok(cartService.addItem(cartToken, productId, quantity));
     }
@@ -30,7 +29,7 @@ public class CartController {
     @DeleteMapping("/remove")
     public ResponseEntity<CartResponseDto> removeItem(
             @RequestParam String cartToken,
-            @RequestParam Long productId) {
+            @RequestParam Integer productId) {
         return ResponseEntity.ok(cartService.removeItem(cartToken, productId));
     }
 

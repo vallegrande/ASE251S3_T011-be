@@ -10,7 +10,7 @@ import jakarta.validation.constraints.*;
 public class OrderDetailRequestDto {
 
     @NotNull(message = "El ID del producto es obligatorio")
-    private Long productId;
+    private Integer productId;
 
     @NotNull(message = "La cantidad es obligatoria")
     @Min(value = 1, message = "La cantidad debe ser al menos 1")

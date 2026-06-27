@@ -7,7 +7,7 @@ import com.example.demo.dto.ProductRegistrationDto;
 import com.example.demo.model.Product;
 import com.example.demo.model.Category;
 import com.example.demo.model.Brand;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,16 +15,12 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class ProductService {
 
-    @Autowired
-    private ProductRepository productRepository;
-
-    @Autowired
-    private CategoryRepository categoryRepository;
-
-    @Autowired
-    private BrandRepository brandRepository;
+    private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
+    private final BrandRepository brandRepository;
 
     @Transactional
     public Product registerProduct(ProductRegistrationDto dto) {
@@ -32,10 +28,10 @@ public class ProductService {
         product.setName(dto.getName());
         product.setActiveIngredient(dto.getActiveIngredient());
         product.setPresentation(dto.getPresentation());
-        product.setBasePrice(dto.getPrice());
+        product.setBasePrice(dto.getBasePrice());
         product.setImageUrl(dto.getImageUrl());
         product.setDescription(dto.getDescription());
-        product.setSku(dto.getProductCode());
+        product.setSku(dto.getSku());
         product.setMetadata(dto.getMetadata());
         product.setIsActive(dto.getIsActive() != null ? dto.getIsActive() : true);
 
@@ -55,12 +51,12 @@ public class ProductService {
         return productRepository.findAllActive();
     }
 
-    public Optional<Product> findById(Long id) {
+    public Optional<Product> findById(Integer id) {
         return productRepository.findById(id);
     }
 
     @Transactional
-    public Product updateProduct(Long id, ProductRegistrationDto dto) {
+    public Product updateProduct(Integer id, ProductRegistrationDto dto) {
         Optional<Product> optionalProduct = productRepository.findById(id);
         if (optionalProduct.isEmpty()) {
             throw new RuntimeException("Product not found");
@@ -70,10 +66,10 @@ public class ProductService {
         product.setName(dto.getName());
         product.setActiveIngredient(dto.getActiveIngredient());
         product.setPresentation(dto.getPresentation());
-        product.setBasePrice(dto.getPrice());
+        product.setBasePrice(dto.getBasePrice());
         product.setImageUrl(dto.getImageUrl());
         product.setDescription(dto.getDescription());
-        product.setSku(dto.getProductCode());
+        product.setSku(dto.getSku());
         product.setMetadata(dto.getMetadata());
 
         Optional<Category> category = categoryRepository.findById(dto.getCategoryId());
@@ -90,7 +86,7 @@ public class ProductService {
     }
 
     @Transactional
-    public void deleteLogical(Long id) {
+    public void deleteLogical(Integer id) {
         Optional<Product> optionalProduct = productRepository.findById(id);
         if (optionalProduct.isEmpty()) {
             throw new RuntimeException("Product not found");
@@ -103,7 +99,7 @@ public class ProductService {
     }
 
     @Transactional
-    public void restore(Long id) {
+    public void restore(Integer id) {
         Optional<Product> optionalProduct = productRepository.findById(id);
         if (optionalProduct.isEmpty()) {
             throw new RuntimeException("Product not found");

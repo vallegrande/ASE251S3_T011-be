@@ -4,7 +4,7 @@ import com.example.demo.Service.InventoryService;
 import com.example.demo.dto.InventoryRequestDto;
 import com.example.demo.model.Inventory;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,11 +12,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/inventory")
-@CrossOrigin(origins = "*")
+@RequiredArgsConstructor
 public class InventoryController {
 
-    @Autowired
-    private InventoryService inventoryService;
+    private final InventoryService inventoryService;
 
     @PostMapping("/register")
     public ResponseEntity<Inventory> registerStock(@Valid @RequestBody InventoryRequestDto dto) {
@@ -24,7 +23,7 @@ public class InventoryController {
     }
 
     @GetMapping("/store/{storeId}")
-    public ResponseEntity<List<Inventory>> getByStore(@PathVariable Long storeId) {
+    public ResponseEntity<List<Inventory>> getByStore(@PathVariable Integer storeId) {
         return ResponseEntity.ok(inventoryService.findByStore(storeId));
     }
 

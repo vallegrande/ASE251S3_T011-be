@@ -7,24 +7,21 @@ import com.example.demo.dto.CartResponseDto;
 import com.example.demo.model.Cart;
 import com.example.demo.model.CartItem;
 import com.example.demo.model.Product;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class CartService {
 
-    @Autowired
-    private CartRepository cartRepository;
-
-    @Autowired
-    private ProductRepository productRepository;
+    private final CartRepository cartRepository;
+    private final ProductRepository productRepository;
 
     @Transactional
     public CartResponseDto getOrCreateCart(String cartToken) {
@@ -45,7 +42,7 @@ public class CartService {
     }
 
     @Transactional
-    public CartResponseDto addItem(String cartToken, Long productId, Integer quantity) {
+    public CartResponseDto addItem(String cartToken, Integer productId, Integer quantity) {
         Cart cart = cartRepository.findByCartToken(cartToken)
                 .orElseThrow(() -> new RuntimeException("Carrito no encontrado"));
 
@@ -73,7 +70,7 @@ public class CartService {
     }
 
     @Transactional
-    public CartResponseDto removeItem(String cartToken, Long productId) {
+    public CartResponseDto removeItem(String cartToken, Integer productId) {
         Cart cart = cartRepository.findByCartToken(cartToken)
                 .orElseThrow(() -> new RuntimeException("Carrito no encontrado"));
 
@@ -97,23 +94,23 @@ public class CartService {
         
         dto.setItems(cart.getItems().stream().map(item -> {
             CartItemResponseDto itemDto = new CartItemResponseDto();
+            itemDto.setId(item.getId());
             itemDto.setProductId(item.getProduct().getId());
-            itemDto.setProductName(item.getProduct().getName());
             itemDto.setQuantity(item.getQuantity());
             itemDto.setUnitPrice(item.getUnitPrice());
-            itemDto.setSubtotal(item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
+            itemDto.setAddedAt(item.getAddedAt());
             return itemDto;
         }).collect(Collectors.toList()));
 
-        BigDecimal total = dto.getItems().stream()
-                .map(CartItemResponseDto::getSubtotal)
+        BigDecimal totalAmount = cart.getItems().stream()
+                .map(item -> item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        
-        dto.setTotal(total);
-        
+
+        dto.setTotalAmount(totalAmount);
+
         // Sincronizar totalAmount en el modelo si es necesario
-        if (cart.getTotalAmount() == null || cart.getTotalAmount().compareTo(total) != 0) {
-            cart.setTotalAmount(total);
+        if (cart.getTotalAmount() == null || cart.getTotalAmount().compareTo(totalAmount) != 0) {
+            cart.setTotalAmount(totalAmount);
             cartRepository.save(cart);
         }
 

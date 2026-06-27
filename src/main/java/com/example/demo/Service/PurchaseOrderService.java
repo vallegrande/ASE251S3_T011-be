@@ -3,7 +3,7 @@ package com.example.demo.Service;
 import com.example.demo.Repository.*;
 import com.example.demo.dto.*;
 import com.example.demo.model.*;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,19 +13,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class PurchaseOrderService {
 
-    @Autowired
-    private PurchaseOrderRepository purchaseOrderRepository;
-
-    @Autowired
-    private SupplierRepository supplierRepository;
-
-    @Autowired
-    private StoreRepository storeRepository;
-
-    @Autowired
-    private ProductRepository productRepository;
+    private final PurchaseOrderRepository purchaseOrderRepository;
+    private final SupplierRepository supplierRepository;
+    private final StoreRepository storeRepository;
+    private final ProductRepository productRepository;
 
     @Transactional
     public PurchaseOrder createPurchaseOrder(PurchaseOrderRequestDto dto) {

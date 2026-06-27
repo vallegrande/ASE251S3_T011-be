@@ -3,7 +3,7 @@ package com.example.demo.Controller;
 import com.example.demo.Service.UserService;
 import com.example.demo.dto.UserRegistrationDto;
 import com.example.demo.dto.UserResponseDto;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,11 +13,10 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping(path = {"/api/users"})
-@CrossOrigin(origins = "http://localhost:4200")
+@RequiredArgsConstructor
 public class UserController {
 
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
 
     @PostMapping
     public ResponseEntity<UserResponseDto> registerUser(@Valid @RequestBody UserRegistrationDto dto) {
@@ -36,7 +35,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponseDto> getUserById(@PathVariable Long id) {
+    public ResponseEntity<UserResponseDto> getUserById(@PathVariable Integer id) {
         Optional<UserResponseDto> user = userService.findById(id);
         return user.map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
@@ -48,19 +47,19 @@ public class UserController {
     }
 
     @GetMapping("/role/{roleId}")
-    public ResponseEntity<List<UserResponseDto>> getUsersByRole(@PathVariable Long roleId) {
+    public ResponseEntity<List<UserResponseDto>> getUsersByRole(@PathVariable Integer roleId) {
         List<UserResponseDto> users = userService.findByRoleId(roleId);
         return ResponseEntity.ok(users);
     }
 
     @GetMapping("/store/{storeId}")
-    public ResponseEntity<List<UserResponseDto>> getUsersByStore(@PathVariable Long storeId) {
+    public ResponseEntity<List<UserResponseDto>> getUsersByStore(@PathVariable Integer storeId) {
         List<UserResponseDto> users = userService.findByStoreId(storeId);
         return ResponseEntity.ok(users);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UserResponseDto> updateUser(@PathVariable Long id, @Valid @RequestBody UserRegistrationDto dto) {
+    public ResponseEntity<UserResponseDto> updateUser(@PathVariable Integer id, @Valid @RequestBody UserRegistrationDto dto) {
         try {
             UserResponseDto user = userService.updateUser(id, dto);
             return ResponseEntity.ok(user);
@@ -70,7 +69,7 @@ public class UserController {
     }
 
     @PatchMapping("/{id}/delete")
-    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteUser(@PathVariable Integer id) {
         try {
             userService.deleteLogical(id);
             return ResponseEntity.noContent().build();
@@ -80,7 +79,7 @@ public class UserController {
     }
 
     @PatchMapping("/{id}/restore")
-    public ResponseEntity<Void> restoreUser(@PathVariable Long id) {
+    public ResponseEntity<Void> restoreUser(@PathVariable Integer id) {
         try {
             userService.restore(id);
             return ResponseEntity.noContent().build();

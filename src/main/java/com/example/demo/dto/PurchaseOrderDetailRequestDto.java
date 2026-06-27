@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 public class PurchaseOrderDetailRequestDto {
-    private Long productId;
+    private Integer productId;
     private Integer quantity;
     private BigDecimal purchasePrice;
 }

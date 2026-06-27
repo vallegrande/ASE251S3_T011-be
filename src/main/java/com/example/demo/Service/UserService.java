@@ -8,7 +8,7 @@ import com.example.demo.dto.UserResponseDto;
 import com.example.demo.model.User;
 import com.example.demo.model.Role;
 import com.example.demo.model.Store;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,16 +19,12 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class UserService {
 
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private RoleRepository roleRepository;
-
-    @Autowired
-    private StoreRepository storeRepository;
+    private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
+    private final StoreRepository storeRepository;
 
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
@@ -84,7 +80,7 @@ public class UserService {
                 .collect(Collectors.toList());
     }
 
-    public Optional<UserResponseDto> findById(Long id) {
+    public Optional<UserResponseDto> findById(Integer id) {
         return userRepository.findById(id)
                 .map(this::convertToResponseDto);
     }
@@ -94,20 +90,20 @@ public class UserService {
                 .map(this::convertToResponseDto);
     }
 
-    public List<UserResponseDto> findByRoleId(Long roleId) {
+    public List<UserResponseDto> findByRoleId(Integer roleId) {
         return userRepository.findByRoleId(roleId).stream()
                 .map(this::convertToResponseDto)
                 .collect(Collectors.toList());
     }
 
-    public List<UserResponseDto> findByStoreId(Long storeId) {
+    public List<UserResponseDto> findByStoreId(Integer storeId) {
         return userRepository.findByStoreId(storeId).stream()
                 .map(this::convertToResponseDto)
                 .collect(Collectors.toList());
     }
 
     @Transactional
-    public UserResponseDto updateUser(Long id, UserRegistrationDto dto) {
+    public UserResponseDto updateUser(Integer id, UserRegistrationDto dto) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
@@ -159,7 +155,7 @@ public class UserService {
     }
 
     @Transactional
-    public void deleteLogical(Long id) {
+    public void deleteLogical(Integer id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
@@ -169,7 +165,7 @@ public class UserService {
     }
 
     @Transactional
-    public void restore(Long id) {
+    public void restore(Integer id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 

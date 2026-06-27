@@ -3,7 +3,7 @@ package com.example.demo.Controller;
 import com.example.demo.Service.CategoryService;
 import com.example.demo.dto.CategoryRegistrationDto;
 import com.example.demo.model.Category;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,11 +13,10 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping(path = {"/api/categories"})
-@CrossOrigin(origins = "http://localhost:4200")
+@RequiredArgsConstructor
 public class CategoryController {
 
-    @Autowired
-    private CategoryService categoryService;
+    private final CategoryService categoryService;
 
     @PostMapping
     public ResponseEntity<Category> registerCategory(@Valid @RequestBody CategoryRegistrationDto dto) {
@@ -36,13 +35,13 @@ public class CategoryController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Category> getCategoryById(@PathVariable Long id) {
+    public ResponseEntity<Category> getCategoryById(@PathVariable Integer id) {
         Optional<Category> category = categoryService.findById(id);
         return category.map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Category> updateCategory(@PathVariable Long id, @Valid @RequestBody CategoryRegistrationDto dto) {
+    public ResponseEntity<Category> updateCategory(@PathVariable Integer id, @Valid @RequestBody CategoryRegistrationDto dto) {
         try {
             Category category = categoryService.updateCategory(id, dto);
             return ResponseEntity.ok(category);
@@ -52,7 +51,7 @@ public class CategoryController {
     }
 
     @PatchMapping("/{id}/delete")
-    public ResponseEntity<Void> deleteCategory(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteCategory(@PathVariable Integer id) {
         try {
             categoryService.deleteLogical(id);
             return ResponseEntity.noContent().build();
@@ -62,7 +61,7 @@ public class CategoryController {
     }
 
     @PatchMapping("/{id}/restore")
-    public ResponseEntity<Void> restoreCategory(@PathVariable Long id) {
+    public ResponseEntity<Void> restoreCategory(@PathVariable Integer id) {
         try {
             categoryService.restore(id);
             return ResponseEntity.noContent().build();

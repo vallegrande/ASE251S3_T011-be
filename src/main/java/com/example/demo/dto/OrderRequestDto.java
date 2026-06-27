@@ -11,22 +11,22 @@ import java.util.List;
 public class OrderRequestDto {
 
     @NotNull(message = "El ID del cliente es obligatorio")
-    private Long customerId;
+    private Integer customerId;
 
     @NotNull(message = "El ID de la tienda es obligatorio")
-    private Long storeId;
+    private Integer storeId;
 
-    private Long userId; // Opcional, si un empleado procesa la compra
+    private Integer deliveryPersonId;
 
     @NotBlank(message = "El tipo de entrega es obligatorio")
-    private String deliveryType; // STORE_PICKUP, HOME_DELIVERY
+    private String deliveryType;
 
     private String deliveryAddress;
 
     @NotBlank(message = "El método de pago es obligatorio")
-    private String paymentMethod; // CASH, CREDIT_CARD, DEBIT_CARD, QUOTAS
+    private String method;
 
-    private Integer installments; // Número de cuotas si aplica
+    private Integer installmentQuantity;
 
     @NotEmpty(message = "La orden debe tener al menos un detalle")
     private List<OrderDetailRequestDto> details;

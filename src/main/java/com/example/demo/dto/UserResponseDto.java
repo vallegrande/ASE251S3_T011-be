@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class UserResponseDto {
 
-    private Long id;
+    private Integer id;
     private String userCode;
     private String firstName;
     private String lastName;
@@ -20,9 +20,9 @@ public class UserResponseDto {
     private String address;
     private Integer ubigeoId;
     private String roleName;
-    private Long roleId;
+    private Integer roleId;
     private String storeName;
-    private Long storeId;
+    private Integer storeId;
     private Boolean isActive;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

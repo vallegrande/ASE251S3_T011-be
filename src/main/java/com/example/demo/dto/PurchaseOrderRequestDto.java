@@ -8,8 +8,8 @@ import java.util.List;
 @Getter
 @Setter
 public class PurchaseOrderRequestDto {
-    private Long supplierId;
-    private Long storeId;
+    private Integer supplierId;
+    private Integer storeId;
     private LocalDate expectedDeliveryDate;
     private List<PurchaseOrderDetailRequestDto> details;
 }

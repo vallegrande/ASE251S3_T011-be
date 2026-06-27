@@ -7,7 +7,7 @@ import com.example.demo.dto.InventoryRequestDto;
 import com.example.demo.model.Inventory;
 import com.example.demo.model.Product;
 import com.example.demo.model.Store;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,16 +15,12 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class InventoryService {
 
-    @Autowired
-    private InventoryRepository inventoryRepository;
-
-    @Autowired
-    private ProductRepository productRepository;
-
-    @Autowired
-    private StoreRepository storeRepository;
+    private final InventoryRepository inventoryRepository;
+    private final ProductRepository productRepository;
+    private final StoreRepository storeRepository;
 
     @Transactional
     public Inventory registerStock(InventoryRequestDto dto) {
@@ -39,22 +35,22 @@ public class InventoryService {
         Inventory inventory;
         if (existingInventory.isPresent()) {
             inventory = existingInventory.get();
-            inventory.setStock(dto.getStock());
+            inventory.setCurrentStock(dto.getCurrentStock());
         } else {
             inventory = new Inventory();
             inventory.setProduct(product);
             inventory.setStore(store);
-            inventory.setStock(dto.getStock());
+            inventory.setCurrentStock(dto.getCurrentStock());
         }
 
-        if (dto.getMinStock() != null) {
-            inventory.setMinStock(dto.getMinStock());
+        if (dto.getMinimumStock() != null) {
+            inventory.setMinimumStock(dto.getMinimumStock());
         }
 
         return inventoryRepository.save(inventory);
     }
 
-    public List<Inventory> findByStore(Long storeId) {
+    public List<Inventory> findByStore(Integer storeId) {
         return inventoryRepository.findByStoreId(storeId);
     }
     

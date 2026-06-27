@@ -15,7 +15,7 @@ public class SupplierRegistrationDto {
 
     @NotBlank(message = "El nombre del proveedor es obligatorio")
     @Size(max = 100, message = "El nombre no puede exceder 100 caracteres")
-    private String farmName;
+    private String businessName;
 
     @NotBlank(message = "El tipo de documento es obligatorio")
     private String docType;

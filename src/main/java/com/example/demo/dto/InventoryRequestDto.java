@@ -10,14 +10,14 @@ import jakarta.validation.constraints.*;
 public class InventoryRequestDto {
 
     @NotNull(message = "El ID del producto es obligatorio")
-    private Long productId;
+    private Integer productId;
 
     @NotNull(message = "El ID de la tienda es obligatorio")
-    private Long storeId;
+    private Integer storeId;
 
-    @NotNull(message = "El stock es obligatorio")
-    @Min(value = 0, message = "El stock no puede ser negativo")
-    private Integer stock;
+    @NotNull(message = "El stock actual es obligatorio")
+    @Min(value = 0, message = "El stock actual no puede ser negativo")
+    private Integer currentStock;
 
-    private Integer minStock;
+    private Integer minimumStock;
 }

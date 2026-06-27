@@ -16,7 +16,7 @@ public class CategoryRegistrationDto {
     @Size(max = 255, message = "La descripción no puede exceder 255 caracteres")
     private String description;
 
-    private Long parentCategoryId;
+    private Integer parentCategoryId;
 
     @Min(value = 0, message = "El nivel debe ser 0 o mayor")
     private Integer level;

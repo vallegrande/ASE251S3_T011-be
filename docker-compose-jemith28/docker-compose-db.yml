@@ -2,6 +2,8 @@
 #       docker compose -f docker-compose-db.yml up -d
 #       docker compose -f docker-compose-db.yml down
 
+#       docker compose -f docker-compose-db.yml up -d --build
+
 #    apagar el contenedor de la base de datos y destruir el almacenamiento antiguo viciado
 #    docker compose -f docker-compose-jemith28/docker-compose-db.yml down -v
 

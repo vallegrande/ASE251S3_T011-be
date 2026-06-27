@@ -3,7 +3,7 @@ package com.example.demo.Service;
 import com.example.demo.Repository.CustomerRepository;
 import com.example.demo.dto.CustomerRegistrationDto;
 import com.example.demo.model.Customer;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,10 +13,10 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class CustomerService {
 
-    @Autowired
-    private CustomerRepository customerRepository;
+    private final CustomerRepository customerRepository;
 
     @Transactional
     public Customer registerCustomer(CustomerRegistrationDto dto) {
@@ -56,12 +56,12 @@ public class CustomerService {
         return customerRepository.findAllActive();
     }
 
-    public Optional<Customer> findById(Long id) {
+    public Optional<Customer> findById(Integer id) {
         return customerRepository.findById(id);
     }
 
     @Transactional
-    public Customer updateCustomer(Long id, CustomerRegistrationDto dto) {
+    public Customer updateCustomer(Integer id, CustomerRegistrationDto dto) {
         Optional<Customer> optionalCustomer = customerRepository.findById(id);
         if (optionalCustomer.isEmpty()) {
             throw new RuntimeException("Customer not found");
@@ -91,7 +91,7 @@ public class CustomerService {
     }
 
     @Transactional
-    public void deleteLogical(Long id) {
+    public void deleteLogical(Integer id) {
         Optional<Customer> optionalCustomer = customerRepository.findById(id);
         if (optionalCustomer.isEmpty()) {
             throw new RuntimeException("Customer not found");
@@ -104,7 +104,7 @@ public class CustomerService {
     }
 
     @Transactional
-    public void restore(Long id) {
+    public void restore(Integer id) {
         Optional<Customer> optionalCustomer = customerRepository.findById(id);
         if (optionalCustomer.isEmpty()) {
             throw new RuntimeException("Customer not found");

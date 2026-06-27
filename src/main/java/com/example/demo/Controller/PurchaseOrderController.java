@@ -3,18 +3,17 @@ package com.example.demo.Controller;
 import com.example.demo.Service.PurchaseOrderService;
 import com.example.demo.dto.PurchaseOrderRequestDto;
 import com.example.demo.model.PurchaseOrder;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/purchase-orders")
-@CrossOrigin(origins = "http://localhost:4200")
+@RequiredArgsConstructor
 public class PurchaseOrderController {
 
-    @Autowired
-    private PurchaseOrderService purchaseOrderService;
+    private final PurchaseOrderService purchaseOrderService;
 
     @PostMapping
     public ResponseEntity<?> createPurchaseOrder(@RequestBody PurchaseOrderRequestDto dto) {

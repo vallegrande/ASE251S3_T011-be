@@ -3,7 +3,7 @@ server:
 
 spring:
   datasource:
-    url: ${DATABASE_URL:jdbc:sqlserver://localhost:1433;databaseName=Agrimarket;encrypt=false;trustServerCertificate=true}
+    url: ${DATABASE_URL:jdbc:sqlserver://10.0.2.137:1433;databaseName=Agrimarket;encrypt=false;trustServerCertificate=true}
     username: ${DATABASE_USERNAME:sa}
     password: ${DATABASE_PASSWORD:Sql2026!}
     driver-class-name: ${DATABASE_DRIVER:com.microsoft.sqlserver.jdbc.SQLServerDriver}
@@ -11,8 +11,8 @@ spring:
   jpa:
     database-platform: org.hibernate.dialect.SQLServerDialect
     hibernate:
-      ddl-auto: update
+      ddl-auto: none
     show-sql: true
     properties:
-      hibernate:
-        globally_quoted_identifiers: true
+      "[hibernate.globally_quoted_identifiers]": true
+      "[hibernate.format_sql]": true

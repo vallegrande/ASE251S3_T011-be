@@ -44,9 +44,9 @@ public class UserRegistrationDto {
     private String password;
 
     @NotNull(message = "El rol es obligatorio")
-    private Long roleId;
+    private Integer roleId;
 
-    private Long storeId;
+    private Integer storeId;
 
     private Boolean isActive;
 }
