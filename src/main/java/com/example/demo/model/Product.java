@@ -2,7 +2,6 @@ package com.example.demo.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -32,7 +31,6 @@ public class Product {
     @Column(name = "presentation", length = 100)
     private String presentation;
 
-    @JsonProperty("price")
     @Column(name = "base_price", precision = 19, scale = 2, nullable = false)
     private BigDecimal basePrice;
 
@@ -45,7 +43,6 @@ public class Product {
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
 
-    @JsonProperty("productCode")
     @Column(name = "sku", nullable = false, length = 50, unique = true)
     private String sku;
 

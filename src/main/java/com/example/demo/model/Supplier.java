@@ -30,7 +30,6 @@ public class Supplier {
 
     @NotBlank(message = "El nombre del proveedor es obligatorio")
     @Size(min = 2, max = 100, message = "El nombre del proveedor debe tener entre 2 y 100 caracteres")
-    @JsonProperty("farmName")
     @Column(name = "business_name", nullable = false, length = 100)
     private String businessName;
 
