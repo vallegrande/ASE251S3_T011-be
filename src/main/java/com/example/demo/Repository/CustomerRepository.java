@@ -17,4 +17,6 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     Optional<Customer> findByDocNumber(String docNumber);
 
     Optional<Customer> findByEmail(String email);
+
+    List<Customer> findByIsActive(Boolean isActive);
 }
