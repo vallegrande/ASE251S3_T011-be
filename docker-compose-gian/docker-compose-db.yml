@@ -1,7 +1,7 @@
 services:
   sqlserver:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: sql-server-gian
+    image: gianherrerasaavedra/sqlserver:2022
+    container_name: sql-server
     environment:
       SA_PASSWORD: "Sql2026!"
       ACCEPT_EULA: "Y"
