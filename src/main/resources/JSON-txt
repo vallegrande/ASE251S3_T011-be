@@ -56,3 +56,25 @@
         }
     ]
 }
+
+
+
+2 ordenes :
+{
+  "customerId": 1,
+  "storeId": 1,
+  "deliveryType": "delivery",
+  "deliveryAddress": "Fundo San Juan, Cañete",
+  "method": "efectivo",
+  "installmentQuantity": 1,
+  "details": [
+    {
+      "productId": 1,
+      "quantity": 2
+    },
+    {
+      "productId": 4,
+      "quantity": 5
+    }
+  ]
+}

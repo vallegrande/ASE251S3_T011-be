@@ -106,7 +106,7 @@ public class OrderService {
                 .collect(Collectors.toList());
     }
 
-    private OrderResponseDto mapToResponseDto(Order order, BigDecimal totalAmount) {
+    public OrderResponseDto mapToResponseDto(Order order, BigDecimal totalAmount) {
         OrderResponseDto response = new OrderResponseDto();
         response.setId(order.getId());
         response.setCustomerId(order.getCustomer().getId());
